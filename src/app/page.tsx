@@ -21,7 +21,8 @@ export default function Home() {
         ))}
       </ul>
       <p className={styles.muted}>
-        This is a practice build with sample puzzles. Nothing is saved or ranked yet.
+        This is a practice build with sample puzzles. Nothing is saved or ranked yet.{' '}
+        <Link href="/status">Status</Link>
       </p>
     </main>
   );

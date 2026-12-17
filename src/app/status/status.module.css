@@ -1,0 +1,49 @@
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.lead {
+  margin: 8px 0 20px;
+  font-size: 1.125rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 420px;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.list dt {
+  font-weight: 600;
+}
+
+.list dd {
+  margin: 0;
+}
+
+.list dd[data-state='ok'] {
+  color: var(--good);
+}
+
+.list dd[data-state='down'] {
+  color: var(--bad);
+}
+
+.list dd[data-state='checking'] {
+  color: var(--muted);
+}
