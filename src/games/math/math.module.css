@@ -1,0 +1,146 @@
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 520px;
+}
+
+.progress {
+  color: var(--muted);
+}
+
+.sum {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.answer {
+  width: 5.5ch;
+  padding: 4px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* One ring instead of the default double one, because this box is focused for the whole game. */
+.answer:focus-visible {
+  border-color: var(--accent);
+  outline: 4px solid rgba(31, 95, 208, 0.22);
+  outline-offset: 0;
+}
+
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.track {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.bar[data-low='true'] {
+  background: var(--bad);
+}
+
+.left {
+  min-width: 7.5ch;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.marks {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.mark[data-outcome='answered'] {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+.mark[data-outcome='timed_out'],
+.mark[data-outcome='skipped'] {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.mark[data-outcome='current'] {
+  border: 2px solid var(--accent);
+}
+
+.mark[data-outcome='waiting'] {
+  background: var(--wash);
+}
+
+.results {
+  width: 100%;
+  max-width: 520px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.results caption {
+  padding-bottom: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.results th,
+.results td {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.results th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.results .number {
+  padding-right: 0;
+  text-align: right;
+}
+
+.results tr[data-outcome='timed_out'] td:nth-child(3),
+.results tr[data-outcome='skipped'] td:nth-child(3) {
+  color: var(--bad);
+}

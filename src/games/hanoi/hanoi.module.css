@@ -1,0 +1,192 @@
+/* The board and the small target picture share the peg and disk styles. Sizes come from these variables. */
+.board,
+.target {
+  --disk-height: 30px;
+  --disk-font: 0.9375rem;
+  --rod-width: 8px;
+  --slot-height: 44px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.board {
+  gap: 12px;
+  max-width: 600px;
+}
+
+.target {
+  --disk-height: 14px;
+  --disk-font: 0;
+  --rod-width: 4px;
+  gap: 4px;
+  width: 100%;
+}
+
+.peg {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+
+.board .peg {
+  padding: 8px 8px 6px;
+  background: var(--wash);
+  border-color: var(--line);
+}
+
+.board .peg:hover:enabled {
+  background: #e9edf1;
+}
+
+.board .peg:disabled {
+  opacity: 1;
+}
+
+.board .peg[data-hint='held'] {
+  border-color: var(--accent);
+}
+
+.board .peg[data-hint='open'] {
+  border-style: dashed;
+  border-color: var(--good);
+}
+
+.board .peg[data-hint='closed'] {
+  opacity: 0.55;
+}
+
+.board .peg[data-refused='true'] {
+  animation: refuse 240ms ease-in-out;
+}
+
+@keyframes refuse {
+  25% {
+    transform: translateX(-5px);
+  }
+
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+/* Where a lifted disk hovers above its peg. */
+.slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: var(--slot-height);
+}
+
+.tower {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Room for four disks plus a bit of bare rod. */
+  height: calc(var(--disk-height) * 4.6);
+  border-bottom: 4px solid #8c959f;
+}
+
+.rod {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--rod-width);
+  margin-left: calc(var(--rod-width) / -2);
+  background: #8c959f;
+  border-radius: 4px 4px 0 0;
+}
+
+.stack {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 100%;
+}
+
+.disk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--disk-height);
+  font-size: var(--disk-font);
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid;
+  border-radius: 999px;
+}
+
+.target .disk {
+  border-width: 1px;
+}
+
+.disk[data-disk='0'] {
+  background: #ffd76e;
+  border-color: #9a6700;
+}
+
+.disk[data-disk='1'] {
+  background: #9ad0ff;
+  border-color: #0b5cab;
+}
+
+.disk[data-disk='2'] {
+  background: #a3e6b1;
+  border-color: #1a7f37;
+}
+
+.disk[data-disk='3'] {
+  background: #ffb8b0;
+  border-color: #b3261e;
+}
+
+.foot {
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.target .foot {
+  display: none;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.counts dt {
+  color: var(--muted);
+}
+
+.counts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.counts dd[data-over='true'] {
+  color: var(--bad);
+}

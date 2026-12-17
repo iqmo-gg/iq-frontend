@@ -1,0 +1,200 @@
+[
+  {
+    "_id": "chess-3xYo4",
+    "game": "chess",
+    "rating": 730,
+    "fen": "8/8/1Q6/8/2p5/k1Pb4/4p3/2K5 b - - 1 1",
+    "player": "black",
+    "mate_in": 1,
+    "solution": ["e2e1q"],
+    "accepted_final_moves": ["e2e1q"],
+    "source": "https://lichess.org/training/3xYo4"
+  },
+  {
+    "_id": "chess-9F6vS",
+    "game": "chess",
+    "rating": 762,
+    "fen": "r1b2rk1/1pb2p2/p1n3p1/2P3P1/1P2B1n1/P3P3/1B3PP1/3RK2R w K - 0 1",
+    "player": "white",
+    "mate_in": 1,
+    "solution": ["h1h8"],
+    "accepted_final_moves": ["h1h8"],
+    "source": "https://lichess.org/training/9F6vS"
+  },
+  {
+    "_id": "chess-Kcu3l",
+    "game": "chess",
+    "rating": 768,
+    "fen": "4r3/pp5p/5k2/6p1/1P4Pn/P5R1/5P1P/4R1K1 b - - 0 1",
+    "player": "black",
+    "mate_in": 1,
+    "solution": ["e8e1"],
+    "accepted_final_moves": ["e8e1"],
+    "source": "https://lichess.org/training/Kcu3l"
+  },
+  {
+    "_id": "chess-f5Qga",
+    "game": "chess",
+    "rating": 828,
+    "fen": "3r1k1r/ppP1nppp/8/4q3/8/5P2/PPP1PP1P/R3KB1R w KQ - 0 1",
+    "player": "white",
+    "mate_in": 1,
+    "solution": ["c7d8q"],
+    "accepted_final_moves": ["c7d8q", "c7d8r"],
+    "source": "https://lichess.org/training/f5Qga"
+  },
+  {
+    "_id": "chess-RSegq",
+    "game": "chess",
+    "rating": 970,
+    "fen": "7k/7p/8/6p1/5nB1/5RKP/1r4P1/8 b - - 1 1",
+    "player": "black",
+    "mate_in": 1,
+    "solution": ["b2g2"],
+    "accepted_final_moves": ["b2g2"],
+    "source": "https://lichess.org/training/RSegq"
+  },
+  {
+    "_id": "chess-QarfU",
+    "game": "chess",
+    "rating": 976,
+    "fen": "2r3r1/pp3p1R/3qpkp1/3p2N1/3P4/5K2/PP3P2/6R1 w - - 1 1",
+    "player": "white",
+    "mate_in": 1,
+    "solution": ["h7f7"],
+    "accepted_final_moves": ["h7f7"],
+    "source": "https://lichess.org/training/QarfU"
+  },
+  {
+    "_id": "chess-DG0cr",
+    "game": "chess",
+    "rating": 1138,
+    "fen": "8/ppp2Q1p/3r2pk/6q1/7b/2P5/PPK1B3/7R w - - 1 1",
+    "player": "white",
+    "mate_in": 1,
+    "solution": ["f7f8"],
+    "accepted_final_moves": ["f7f8"],
+    "source": "https://lichess.org/training/DG0cr"
+  },
+  {
+    "_id": "chess-gP4xu",
+    "game": "chess",
+    "rating": 1149,
+    "fen": "r3k2r/1p3pbp/pN1p2p1/4p3/2N1n1P1/2PK4/PP3q1P/R1BQ1B1R b kq - 1 1",
+    "player": "black",
+    "mate_in": 1,
+    "solution": ["e4c5"],
+    "accepted_final_moves": ["e4c5"],
+    "source": "https://lichess.org/training/gP4xu"
+  },
+  {
+    "_id": "chess-y3KEX",
+    "game": "chess",
+    "rating": 1163,
+    "fen": "5k2/7P/p4KP1/5P2/1b2p1q1/8/8/8 w - - 1 1",
+    "player": "white",
+    "mate_in": 1,
+    "solution": ["h7h8r"],
+    "accepted_final_moves": ["h7h8q", "h7h8r"],
+    "source": "https://lichess.org/training/y3KEX"
+  },
+  {
+    "_id": "chess-un4mI",
+    "game": "chess",
+    "rating": 721,
+    "fen": "4r1k1/pQ3pp1/7p/2bN4/2P1q3/6B1/P4PPP/3R2K1 b - - 0 1",
+    "player": "black",
+    "mate_in": 2,
+    "solution": ["e4e1", "d1e1", "e8e1"],
+    "accepted_final_moves": ["e8e1"],
+    "source": "https://lichess.org/training/un4mI"
+  },
+  {
+    "_id": "chess-733cn",
+    "game": "chess",
+    "rating": 726,
+    "fen": "r3b1k1/pp3ppp/3r3q/8/8/1P1B1P1P/P2PR1P1/4R1K1 w - - 0 1",
+    "player": "white",
+    "mate_in": 2,
+    "solution": ["e2e8", "a8e8", "e1e8"],
+    "accepted_final_moves": ["e1e8"],
+    "source": "https://lichess.org/training/733cn"
+  },
+  {
+    "_id": "chess-6KkcU",
+    "game": "chess",
+    "rating": 775,
+    "fen": "3r3k/q2r1p2/4p2p/4P3/1pPP4/1P1RQ3/6PP/6K1 w - - 0 1",
+    "player": "white",
+    "mate_in": 2,
+    "solution": ["e3h6", "h8g8", "d3g3"],
+    "accepted_final_moves": ["d3g3"],
+    "source": "https://lichess.org/training/6KkcU"
+  },
+  {
+    "_id": "chess-q5o6q",
+    "game": "chess",
+    "rating": 785,
+    "fen": "5r1k/6pp/2PQ4/4P3/8/4P1P1/B4p1P/5b1K b - - 1 1",
+    "player": "black",
+    "mate_in": 2,
+    "solution": ["f1g2", "h1g2", "f2f1q"],
+    "accepted_final_moves": ["f2f1q"],
+    "source": "https://lichess.org/training/q5o6q"
+  },
+  {
+    "_id": "chess-UKxNw",
+    "game": "chess",
+    "rating": 977,
+    "fen": "2Q5/pp6/8/1P6/8/P7/5kpK/8 b - - 0 1",
+    "player": "black",
+    "mate_in": 2,
+    "solution": ["g2g1q", "h2h3", "g1g3"],
+    "accepted_final_moves": ["g1g3"],
+    "source": "https://lichess.org/training/UKxNw"
+  },
+  {
+    "_id": "chess-Jpdzr",
+    "game": "chess",
+    "rating": 1004,
+    "fen": "r2q1rk1/1bp1bp2/p3p2p/1p2P1p1/3PNn2/P2Q1P2/1PB2BPP/2R2RK1 w - - 0 1",
+    "player": "white",
+    "mate_in": 2,
+    "solution": ["e4f6", "e7f6", "d3h7"],
+    "accepted_final_moves": ["d3h7"],
+    "source": "https://lichess.org/training/Jpdzr"
+  },
+  {
+    "_id": "chess-L0s1C",
+    "game": "chess",
+    "rating": 1159,
+    "fen": "8/8/p6q/1kNpP3/1P1P4/2p4b/Pn3Q1R/6K1 b - - 1 1",
+    "player": "black",
+    "mate_in": 2,
+    "solution": ["h6c1", "f2e1", "c1e1"],
+    "accepted_final_moves": ["c1e1"],
+    "source": "https://lichess.org/training/L0s1C"
+  },
+  {
+    "_id": "chess-X1l0v",
+    "game": "chess",
+    "rating": 1165,
+    "fen": "8/5p1k/5R1p/5N2/5PK1/6P1/3n3r/8 b - - 1 1",
+    "player": "black",
+    "mate_in": 2,
+    "solution": ["h6h5", "g4g5", "d2e4"],
+    "accepted_final_moves": ["d2e4", "d2f3"],
+    "source": "https://lichess.org/training/X1l0v"
+  },
+  {
+    "_id": "chess-h0B3b",
+    "game": "chess",
+    "rating": 1165,
+    "fen": "3r2k1/3P2pp/q4p2/p7/2p5/1P5P/4Q1P1/5RK1 w - - 0 1",
+    "player": "white",
+    "mate_in": 2,
+    "solution": ["e2e8", "d8e8", "d7e8q"],
+    "accepted_final_moves": ["d7e8q"],
+    "source": "https://lichess.org/training/h0B3b"
+  }
+]

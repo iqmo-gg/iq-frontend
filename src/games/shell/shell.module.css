@@ -1,0 +1,116 @@
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.rule {
+  font-size: 1.125rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 40px;
+  align-items: start;
+}
+
+.board {
+  min-width: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.clock,
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.time {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.of {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.penalty {
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.good,
+.bad {
+  font-weight: 600;
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.skip,
+.skipArmed {
+  align-self: flex-start;
+  text-align: left;
+}
+
+.skipArmed {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+@media (max-width: 899px) {
+  .play {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

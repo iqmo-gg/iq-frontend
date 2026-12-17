@@ -1,0 +1,69 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 4px;
+  /* The board is for moving pieces, not for selecting text. */
+  user-select: none;
+}
+
+/* A fixed height, so the page does not jump when the promotion choice replaces the message. */
+.under {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.message {
+  font-weight: 600;
+}
+
+.wrong {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.promotion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.promotion button {
+  padding: 6px 12px;
+}
+
+.promotion .cancel {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.facts dd[data-over='true'] {
+  color: var(--bad);
+}
