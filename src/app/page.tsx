@@ -6,7 +6,7 @@ import styles from './page.module.css';
 export default function Home() {
   return (
     <main className={styles.page}>
-      <h1>iqmo.gg</h1>
+      <h1>IQ mo.gg</h1>
       <p className={styles.lead}>
         Three quick games against the clock. Your score is your time, and mistakes add seconds.
       </p>
