@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'iqmo.gg', template: '%s - iqmo.gg' },
+  title: { default: 'IQ mo.gg', template: '%s - iqmo.gg' },
   description: 'Quick brain games against the clock.',
 };
 
