@@ -1,11 +1,11 @@
-import type { MathAction, MathPuzzle, MathResult, MathState, Snapshot } from '@/lib/contract';
 import { type Anchored, round2, secondsSince, wireSeconds } from '@/lib/anchored';
+import type { Snapshot } from '@/lib/contract';
 import { answerOf } from './rules';
+import type { MathAction, MathPuzzle, MathResult, MathState } from './types';
 
 /**
  * The math rules as pure functions.
- * The browser runs them to react at once, and the stand-in backend in `src/local` runs them to keep score.
- * The real backend has to follow the same rules.
+ * The screen runs them to react at once, and the referee runs them to keep score.
  */
 
 export interface MathRules {
@@ -18,9 +18,13 @@ export interface MathRules {
 /** An answer that arrives up to this late still counts, as the full question time. */
 export const LATE_ANSWER_GRACE_SECONDS = 1;
 
-export function mathRulesFor(info: { question_seconds: number }): MathRules {
-  return { questionSeconds: info.question_seconds, graceSeconds: LATE_ANSWER_GRACE_SECONDS };
-}
+/** Time allowed per question. */
+export const QUESTION_SECONDS = 15;
+
+export const MATH_RULES: MathRules = {
+  questionSeconds: QUESTION_SECONDS,
+  graceSeconds: LATE_ANSWER_GRACE_SECONDS,
+};
 
 export function initialMath(): Snapshot<MathState> {
   return {

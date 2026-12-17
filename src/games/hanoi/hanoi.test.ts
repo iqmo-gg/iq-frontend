@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Anchored, begin } from '@/lib/anchored';
-import { ContractError, type HanoiAction, type HanoiPuzzle, type HanoiState } from '@/lib/contract';
-import { timedDeadline } from '../timed';
+import { ContractError } from '@/lib/contract';
+import { timedDeadline } from '@/lib/timed';
 import { applyHanoi, type HanoiRules, initialHanoi, wireHanoi } from './engine';
 import {
   allPositions,
@@ -15,6 +15,7 @@ import {
   stackOn,
   topDisk,
 } from './rules';
+import type { HanoiAction, HanoiPuzzle, HanoiState } from './types';
 
 describe('hanoi positions', () => {
   // Disk 0 (smallest) and disk 3 are on peg 0, disk 2 on peg 1, disk 1 on peg 2.

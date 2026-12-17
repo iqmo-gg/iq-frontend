@@ -1,11 +1,10 @@
-import type { HanoiAction, HanoiPuzzle, HanoiState } from '@/lib/contract';
-import { type Rng, pick } from '@/lib/random';
 import { secondsUsed } from '@/lib/anchored';
-import { applyHanoi, hanoiRulesFor, initialHanoi, wireHanoi } from '@/games/hanoi/engine';
-import { allPositions, distancesFrom } from '@/games/hanoi/rules';
-import { HANOI_INFO } from '@/games/info';
-import { settleTimed } from '@/games/timed';
-import type { LocalGame } from './referee';
+import { type Rng, pick } from '@/lib/random';
+import type { LocalGame } from '@/lib/referee';
+import { settleTimed } from '@/lib/timed';
+import { applyHanoi, HANOI_RULES, initialHanoi, wireHanoi } from './engine';
+import { allPositions, distancesFrom } from './rules';
+import type { HanoiAction, HanoiPuzzle, HanoiState } from './types';
 
 export const HANOI_DISKS = 4;
 export const HANOI_MIN_MOVES = 8;
@@ -43,7 +42,7 @@ export function generateHanoiPuzzle(rng: Rng): HanoiPuzzle {
 
 export function localHanoiGame(rng: Rng): LocalGame<HanoiPuzzle, HanoiState, HanoiAction> {
   const puzzle = generateHanoiPuzzle(rng);
-  const rules = hanoiRulesFor(HANOI_INFO);
+  const rules = HANOI_RULES;
   return {
     puzzle,
     initial: initialHanoi(puzzle),

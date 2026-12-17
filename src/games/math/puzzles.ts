@@ -1,16 +1,15 @@
-import type { MathAction, MathOp, MathPuzzle, MathQuestion, MathState } from '@/lib/contract';
-import { type Rng, randomInt, shuffled } from '@/lib/random';
 import { secondsUsed } from '@/lib/anchored';
-import { MATH_INFO } from '@/games/info';
+import { type Rng, randomInt, shuffled } from '@/lib/random';
+import type { LocalGame } from '@/lib/referee';
 import {
   applyMath,
   initialMath,
-  mathRulesFor,
+  MATH_RULES,
   questionElapsed,
   settleMath,
   wireMath,
-} from '@/games/math/engine';
-import type { LocalGame } from './referee';
+} from './engine';
+import type { MathAction, MathOp, MathPuzzle, MathQuestion, MathState } from './types';
 
 /** How many questions of each kind a puzzle has. */
 const MIX: Record<MathOp, number> = { '+': 3, '-': 3, '*': 2, '/': 2 };
@@ -55,7 +54,7 @@ export function generateMathPuzzle(rng: Rng): MathPuzzle {
 
 export function localMathGame(rng: Rng): LocalGame<MathPuzzle, MathState, MathAction> {
   const puzzle = generateMathPuzzle(rng);
-  const rules = mathRulesFor(MATH_INFO);
+  const rules = MATH_RULES;
   return {
     puzzle,
     initial: initialMath(),

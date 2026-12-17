@@ -1,4 +1,4 @@
-import { type Clock, type Timers, systemClock, systemTimers } from '@/lib/clock';
+import { type Clock, type Timers, systemClock, systemTimers } from './clock';
 import {
   type ActionReply,
   ContractError,
@@ -6,18 +6,17 @@ import {
   type Sequenced,
   type Snapshot,
   type StartReply,
-} from '@/lib/contract';
-import { type Anchored, begin } from '@/lib/anchored';
+} from './contract';
+import { type Anchored, begin } from './anchored';
 
 /**
- * Everything in `src/local` stands in for the backend until it exists.
- * It hands out puzzles, keeps the clock and checks answers, all inside the browser.
- * Nothing here is safe against cheating, and the solutions ship with the page.
+ * The referee hands out puzzles, keeps the clock and checks answers, all inside the browser.
+ * Results are taken on good faith, so nothing here is safe against cheating.
  */
 
-/** One game as the backend sees it: the puzzle, its rules and any secret it needs to judge moves. */
+/** One play of a game: the puzzle, its rules and any secret it needs to judge actions. */
 export interface LocalGame<P, S, A> {
-  /** What the browser is allowed to see. */
+  /** What the screen is allowed to see. */
   puzzle: P;
   initial: Snapshot<S>;
   /** Closes whatever has run out of time. Returns the same object when nothing changed. */

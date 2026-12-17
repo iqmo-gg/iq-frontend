@@ -2,46 +2,29 @@
 
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react';
 import type { Anchored } from '@/lib/anchored';
-import type { MathAction, MathPuzzle, MathResult, MathState } from '@/lib/contract';
 import { formatCountdown, formatResult } from '@/lib/format';
-import { localMathReferee } from '@/local';
-import { MATH_INFO } from '../info';
-import { createMathSession } from '../sessions';
-import { GameShell, type GameView, type SkipOffer } from '../shell/GameShell';
-import { useFrame } from '../shell/useFrame';
-import { questionElapsed } from './engine';
+import type { GameView, SkipOffer } from '@/lib/game';
+import { useFrame } from '@/lib/shell/useFrame';
+import { QUESTION_SECONDS, questionElapsed } from './engine';
 import styles from './math.module.css';
 import { answerOf, formatQuestion, speakQuestion } from './rules';
+import type { MathAction, MathPuzzle, MathResult, MathState } from './types';
 
 type MathView = GameView<MathPuzzle, MathState, MathAction>;
 
 /** The longest answer is four digits, so anything beyond six is a slip of the hand. */
 const MAX_DIGITS = 6;
 
-export function MathScreen() {
-  return (
-    <GameShell
-      info={MATH_INFO}
-      createSession={(options) => createMathSession(localMathReferee(options))}
-      solvedLabel="Finished"
-      board={(view) => <Board view={view} />}
-      facts={() => null}
-      skip={offerSkip}
-      outcome={(view) => <Tally results={view.live.snap.state.results} />}
-    />
-  );
-}
-
 /** Skipping costs the open question its full time, so one click is enough. */
-function offerSkip(view: MathView): SkipOffer<MathAction> {
+export function offerSkip(view: MathView): SkipOffer<MathAction> {
   return {
-    label: `Skip question (counts as ${MATH_INFO.question_seconds}s)`,
+    label: `Skip question (counts as ${QUESTION_SECONDS}s)`,
     warning: null,
     action: { type: 'skip', question: view.live.snap.state.question },
   };
 }
 
-function Board({ view }: { view: MathView }) {
+export function Board({ view }: { view: MathView }) {
   if (view.finished) {
     return <Results view={view} />;
   }
@@ -113,7 +96,7 @@ function Question({ view }: { view: MathView }) {
 }
 
 function Countdown({ live }: { live: Anchored<MathState> }) {
-  const allowed = MATH_INFO.question_seconds;
+  const allowed = QUESTION_SECONDS;
   const bar = useRef<HTMLSpanElement>(null);
   const number = useRef<HTMLSpanElement>(null);
   useFrame((now) => {
@@ -228,7 +211,13 @@ function Results({ view }: { view: MathView }) {
   );
 }
 
-function Tally({ results }: { results: MathResult[] }) {
+/** Math has no facts to show beside the question. */
+export function Facts() {
+  return null;
+}
+
+export function Outcome({ view }: { view: MathView }) {
+  const { results } = view.live.snap.state;
   let answered = 0;
   for (const result of results) {
     if (result.outcome === 'answered') {
@@ -239,7 +228,7 @@ function Tally({ results }: { results: MathResult[] }) {
   return (
     <p data-testid="tally">
       {answered} answered
-      {missed > 0 ? `, ${missed} missed at ${MATH_INFO.question_seconds}s each` : ''}.
+      {missed > 0 ? `, ${missed} missed at ${QUESTION_SECONDS}s each` : ''}.
     </p>
   );
 }

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { canMove, type HanoiMove, moveDisk, shortestPath, topDisk } from '../src/games/hanoi/rules';
-import { expect, secondsFrom, shown, startGame, test } from './support';
+import { expect, secondsFrom, shown, skipUnlessLive, startGame, test } from './support';
 
 async function readDisks(page: Page, testId: 'hanoi-board' | 'hanoi-target'): Promise<number[]> {
   const text = await shown(page, testId).getAttribute('data-disks');
@@ -28,6 +28,8 @@ function anyMove(disks: number[]): HanoiMove {
 }
 
 test.describe('hanoi', () => {
+  test.beforeEach(({ request }) => skipUnlessLive(request, 'hanoi'));
+
   test('keeps the puzzle hidden until Start', async ({ page }) => {
     await page.goto('/games/hanoi?seed=5');
     await expect(page.getByText('Move the disks to match the target.')).toBeVisible();

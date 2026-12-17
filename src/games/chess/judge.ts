@@ -1,10 +1,10 @@
-import type { ChessAction, ChessPuzzle, ChessState, Snapshot } from '@/lib/contract';
-import { type Rng, pick } from '@/lib/random';
 import { type Anchored, secondsUsed, wireSeconds } from '@/lib/anchored';
-import { CHESS_INFO } from '@/games/info';
-import { settleTimed, unsolved } from '@/games/timed';
-import type { LocalGame } from './referee';
-import samples from './chess-samples.json';
+import type { Snapshot } from '@/lib/contract';
+import { type Rng, pick } from '@/lib/random';
+import type { LocalGame } from '@/lib/referee';
+import { settleTimed, unsolved } from '@/lib/timed';
+import samples from './samples.json';
+import type { ChessAction, ChessPuzzle, ChessState } from './types';
 
 /**
  * A chess puzzle as the backend stores it, following the `puzzles` collection in docs/spec.md.
@@ -26,7 +26,7 @@ export interface ChessRecord {
 
 /**
  * 18 puzzles from the Lichess puzzle database (CC0), rated 721 to 1165.
- * `chess-samples.test.ts` checks every one of them against the rules of chess.
+ * `samples.test.ts` checks every one of them against the rules of chess.
  */
 export const CHESS_SAMPLES = samples as ChessRecord[];
 
@@ -34,6 +34,8 @@ export interface ChessRules {
   limitSeconds: number;
   wrongMovePenaltySeconds: number;
 }
+
+export const CHESS_RULES: ChessRules = { limitSeconds: 120, wrongMovePenaltySeconds: 10 };
 
 export function initialChess(): Snapshot<ChessState> {
   return {
@@ -125,10 +127,7 @@ export function localChessGame(
   pool: readonly ChessRecord[] = CHESS_SAMPLES,
 ): LocalGame<ChessPuzzle, ChessState, ChessAction> {
   const record = pick(rng, pool);
-  const rules: ChessRules = {
-    limitSeconds: CHESS_INFO.limit_seconds,
-    wrongMovePenaltySeconds: CHESS_INFO.wrong_move_penalty_seconds,
-  };
+  const rules = CHESS_RULES;
   return {
     // Only these four fields reach the screen. The solution stays here.
     puzzle: { game: 'chess', fen: record.fen, player: record.player, mate_in: record.mate_in },

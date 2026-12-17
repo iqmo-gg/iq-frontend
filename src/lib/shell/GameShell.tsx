@@ -2,48 +2,16 @@
 
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { type Anchored, secondsUsed } from '@/lib/anchored';
-import { formatClock, formatLimit, formatResult } from '@/lib/format';
-import type { GameSession } from '@/lib/session';
-import { type LocalOptions, readLocalOptions } from '@/local';
-import type { GameInfo } from '../info';
+import { type Anchored, secondsUsed } from '../anchored';
+import { createSession } from '../createSession';
+import { formatClock, formatLimit, formatResult } from '../format';
+import type { GameDefinition, GameView, SkipOffer } from '../game';
+import { readLocalOptions } from '../options';
+import type { GameSession } from '../session';
+import { GamePage } from './GamePage';
 import styles from './shell.module.css';
 import { useFrame } from './useFrame';
 import { useSession } from './useSession';
-
-/** Everything a game needs to draw itself. */
-export interface GameView<P, S, A> {
-  session: GameSession<P, S, A>;
-  puzzle: P;
-  live: Anchored<S>;
-  /** True while the player can act. */
-  playable: boolean;
-  /** True once the referee has confirmed the end, so the numbers are final. */
-  finished: boolean;
-}
-
-export interface SkipOffer<A> {
-  label: string;
-  /** Shown as a second step before skipping. Null skips on the first click. */
-  warning: string | null;
-  action: A;
-}
-
-export interface GameShellProps<P, S, A> {
-  info: GameInfo;
-  /** Makes a new game. For now that is always a game against the stand-in backend. */
-  createSession(options: LocalOptions): GameSession<P, S, A>;
-  /** The playing surface. */
-  board(view: GameView<P, S, A>): ReactNode;
-  /** Facts about this game, shown beside the board. */
-  facts(view: GameView<P, S, A>): ReactNode;
-  /** What skipping does right now, or null when there is nothing to skip. */
-  skip(view: GameView<P, S, A>): SkipOffer<A> | null;
-  /** The word for a good ending, such as "Solved". */
-  solvedLabel: string;
-  /** Extra lines under the final time. */
-  outcome(view: GameView<P, S, A>): ReactNode;
-}
 
 interface Run<P, S, A> {
   number: number;
@@ -54,23 +22,19 @@ interface Run<P, S, A> {
  * The frame every game shares: the rule card with its Start button, the clock, skipping and the result.
  * The puzzle stays hidden until Start, and that click is what starts the clock.
  */
-export function GameShell<P, S, A>(props: GameShellProps<P, S, A>) {
-  const { info, createSession } = props;
+export function GameShell<P, S, A>({ game }: { game: GameDefinition<P, S, A> }) {
+  const { info } = game;
   const [run, setRun] = useState<Run<P, S, A> | null>(null);
 
   const startRun = () => {
     const number = run === null ? 0 : run.number + 1;
-    const session = createSession(readLocalOptions(window.location.search, number));
+    const session = createSession(game, readLocalOptions(window.location.search, number));
     setRun({ number, session });
     void session.start();
   };
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>{info.name}</h1>
-        <Link href="/">All games</Link>
-      </header>
+    <GamePage name={info.name}>
       {run === null ? (
         <section className={styles.intro} aria-label="How to play">
           <p className={styles.rule}>{info.rule}</p>
@@ -80,19 +44,21 @@ export function GameShell<P, S, A>(props: GameShellProps<P, S, A>) {
           </button>
         </section>
       ) : (
-        <Play key={run.number} {...props} session={run.session} onAgain={startRun} />
+        <Play key={run.number} game={game} session={run.session} onAgain={startRun} />
       )}
-    </main>
+    </GamePage>
   );
 }
 
-interface PlayProps<P, S, A> extends GameShellProps<P, S, A> {
+interface PlayProps<P, S, A> {
+  game: GameDefinition<P, S, A>;
   session: GameSession<P, S, A>;
   onAgain(): void;
 }
 
-function Play<P, S, A>(props: PlayProps<P, S, A>) {
-  const { session, onAgain, info, board, facts, skip, solvedLabel, outcome } = props;
+function Play<P, S, A>({ game, session, onAgain }: PlayProps<P, S, A>) {
+  const { info, screen } = game;
+  const { Board, Facts, Outcome } = screen;
   const state = useSession(session);
 
   if (state.phase === 'failed') {
@@ -117,25 +83,25 @@ function Play<P, S, A>(props: PlayProps<P, S, A>) {
     playable: state.phase === 'playing' && state.live.snap.status === 'playing',
     finished: state.phase === 'finished',
   };
-  const offer = view.playable ? skip(view) : null;
+  const offer = view.playable ? screen.skip(view) : null;
 
   return (
     <div className={styles.play}>
       <section className={styles.board} aria-label={`${info.name} puzzle`}>
-        {board(view)}
+        <Board view={view} />
       </section>
       <aside className={styles.side} aria-label="Time and progress">
         {view.finished ? (
           <Result
             live={view.live}
             limitSeconds={info.limit_seconds}
-            solvedLabel={solvedLabel}
-            details={outcome(view)}
+            solvedLabel={screen.solvedLabel}
+            details={<Outcome view={view} />}
           />
         ) : (
           <Clock live={view.live} limitSeconds={info.limit_seconds} />
         )}
-        {facts(view)}
+        <Facts view={view} />
         {offer !== null && (
           <SkipButton offer={offer} onSkip={() => void session.send(offer.action)} />
         )}

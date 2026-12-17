@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { CHESS_SAMPLES, type ChessRecord } from './chess';
+import { CHESS_SAMPLES, type ChessRecord } from './judge';
 
 /**
  * These tests check the sample puzzles against the rules of chess, with no trust in where they came from.

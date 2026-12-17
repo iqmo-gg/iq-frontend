@@ -1,4 +1,4 @@
-import type { MathOp, MathQuestion } from '@/lib/contract';
+import type { MathOp, MathQuestion } from './types';
 
 /** Every generated question has a positive whole-number answer. */
 export function answerOf(question: MathQuestion): number {

@@ -24,7 +24,7 @@ export interface SessionState<P, S> {
 
 /**
  * Rules the browser can apply by itself, so the screen changes before the reply arrives.
- * Math and Hanoi have them. Chess does not, because only the referee knows the solution.
+ * A game leaves this out when only the referee can judge, for example because the answer is hidden.
  */
 export interface Optimism<P, S, A> {
   apply(

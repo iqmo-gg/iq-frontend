@@ -1,7 +1,7 @@
-import { type Anchored, secondsUsed } from '@/lib/anchored';
+import { type Anchored, secondsUsed } from './anchored';
 
 /**
- * Rules shared by the games with one clock and one limit (chess and Hanoi).
+ * Rules shared by the games with one clock and one limit.
  * Penalties are part of `seconds`, so they count towards the limit.
  */
 

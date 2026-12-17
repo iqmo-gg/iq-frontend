@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ALL_GAMES } from '@/games/info';
+import { GAMES } from '@/games';
 import { formatLimit } from '@/lib/format';
 import styles from './page.module.css';
 
@@ -11,12 +11,24 @@ export default function Home() {
         Three quick games against the clock. Your score is your time, and mistakes add seconds.
       </p>
       <ul className={styles.games}>
-        {ALL_GAMES.map((game) => (
-          <li key={game.game} className={styles.game}>
-            <h2>{game.name}</h2>
-            <p>{game.rule}</p>
-            <p className={styles.muted}>Time limit {formatLimit(game.limit_seconds)}.</p>
-            <Link href={`/games/${game.game}`}>Play {game.name}</Link>
+        {GAMES.map(({ info }) => (
+          <li
+            key={info.id}
+            className={styles.game}
+            data-testid={`game-card-${info.id}`}
+            data-status={info.status}
+          >
+            <h2>{info.name}</h2>
+            <p>{info.rule}</p>
+            <p className={styles.muted}>Time limit {formatLimit(info.limit_seconds)}.</p>
+            {info.status === 'live' ? (
+              // Loads the whole game page ahead, so it opens at once.
+              <Link href={`/games/${info.id}`} prefetch={true}>
+                Play {info.name}
+              </Link>
+            ) : (
+              <p className={styles.closed}>Under maintenance</p>
+            )}
           </li>
         ))}
       </ul>

@@ -1,26 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import chess from '@/games/chess/game';
+import { CHESS_SAMPLES, localChessGame } from '@/games/chess/judge';
+import hanoi from '@/games/hanoi/game';
+import { localHanoiGame } from '@/games/hanoi/puzzles';
 import { shortestPath } from '@/games/hanoi/rules';
+import math from '@/games/math/game';
+import { localMathGame } from '@/games/math/puzzles';
 import { answerOf } from '@/games/math/rules';
-import { createChessSession, createHanoiSession, createMathSession } from '@/games/sessions';
-import { CHESS_SAMPLES, localChessGame } from '@/local/chess';
-import { localHanoiGame } from '@/local/hanoi';
-import { localMathGame } from '@/local/math';
-import { LocalReferee, withLatency } from '@/local/referee';
+import type { MathPuzzle, MathState } from '@/games/math/types';
 import { FakeTime, flush } from '@/testing/fakeTime';
 import { secondsUsed } from './anchored';
 import type { TimerHandle, Timers } from './clock';
-import {
-  ContractError,
-  type MathPuzzle,
-  type MathState,
-  type Referee,
-  type Sequenced,
-} from './contract';
+import { ContractError, type Referee, type Sequenced } from './contract';
+import { connectSession } from './createSession';
 import { seededRng } from './random';
+import { LocalReferee, withLatency } from './referee';
 import type { SessionState } from './session';
 
 /**
- * These tests run real games against the stand-in backend with a clock the test controls.
+ * These tests run real games against the referee with a clock the test controls.
  * Most of them also run with a slow connection, because that is where the screen and the referee can disagree.
  */
 
@@ -29,7 +27,7 @@ const LATENCIES = [0, 300];
 function mathSetup(latencyMs: number) {
   const time = new FakeTime();
   const local = new LocalReferee(localMathGame(seededRng(21)), time);
-  const session = createMathSession(withLatency(local, latencyMs, time), {
+  const session = connectSession(math, withLatency(local, latencyMs, time), {
     clock: time,
     timers: time,
   });
@@ -40,7 +38,7 @@ function mathSetup(latencyMs: number) {
 function hanoiSetup(latencyMs: number) {
   const time = new FakeTime();
   const local = new LocalReferee(localHanoiGame(seededRng(21)), time);
-  const session = createHanoiSession(withLatency(local, latencyMs, time), {
+  const session = connectSession(hanoi, withLatency(local, latencyMs, time), {
     clock: time,
     timers: time,
   });
@@ -55,7 +53,7 @@ function chessSetup(latencyMs: number, sampleId = 'chess-6KkcU') {
     throw new Error(`No sample ${sampleId}`);
   }
   const local = new LocalReferee(localChessGame(seededRng(1), [record]), time);
-  const session = createChessSession(withLatency(local, latencyMs, time), {
+  const session = connectSession(chess, withLatency(local, latencyMs, time), {
     clock: time,
     timers: time,
   });
@@ -436,7 +434,7 @@ describe('a session in general', () => {
   it('does not watch the clock until it is attached', async () => {
     const time = new FakeTime();
     const local = new LocalReferee(localMathGame(seededRng(21)), time);
-    const session = createMathSession(local, { clock: time, timers: time });
+    const session = connectSession(math, local, { clock: time, timers: time });
     await session.start();
     expect(time.timerCount).toBe(0);
     session.attach();
@@ -463,7 +461,7 @@ describe('a session in general', () => {
         return local.act(action as Sequenced<never>);
       },
     };
-    const session = createMathSession(flaky as never, { clock: time, timers: time });
+    const session = connectSession(math, flaky as never, { clock: time, timers: time });
     session.attach();
     await session.start();
     const { puzzle } = playing(session.getState());
@@ -489,7 +487,7 @@ describe('a session in general', () => {
       act: () => Promise.reject(new Error('unused')),
       sync: () => Promise.reject(new Error('unused')),
     };
-    const session = createMathSession(dead as never, { clock: time, timers: time });
+    const session = connectSession(math, dead as never, { clock: time, timers: time });
     await session.start();
     expect(session.getState()).toMatchObject({
       phase: 'failed',
@@ -515,7 +513,7 @@ describe('a session in general', () => {
         return local.sync();
       },
     };
-    const session = createChessSession(counting, { clock: time, timers: early });
+    const session = connectSession(chess, counting, { clock: time, timers: early });
     session.attach();
     await session.start();
     await time.advance(119.99);

@@ -1,4 +1,4 @@
-import type { GameStatus, Snapshot } from './contract';
+import type { PlayStatus, Snapshot } from './contract';
 
 /**
  * A snapshot plus the moment it was true, in clock milliseconds.
@@ -9,7 +9,7 @@ export interface Anchored<S> {
   at: number;
 }
 
-export function isOver(status: GameStatus): boolean {
+export function isOver(status: PlayStatus): boolean {
   return status === 'solved' || status === 'unsolved';
 }
 

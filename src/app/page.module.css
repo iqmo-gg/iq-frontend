@@ -26,10 +26,18 @@
   border-radius: var(--radius);
 }
 
-.game a {
+.game a,
+.closed {
   margin-top: auto;
   padding-top: 8px;
   font-weight: 600;
+}
+
+/* A game that cannot be played right now. */
+.game[data-status='maintenance'] {
+  color: var(--muted);
+  border-style: dashed;
+  opacity: 0.55;
 }
 
 .muted {

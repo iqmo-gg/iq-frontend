@@ -1,33 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import type { HanoiAction, HanoiPuzzle, HanoiState } from '@/lib/contract';
 import { formatLimit } from '@/lib/format';
-import { localHanoiReferee } from '@/local';
-import { HANOI_INFO } from '../info';
-import { createHanoiSession } from '../sessions';
-import { GameShell, type GameView } from '../shell/GameShell';
+import type { GameView, SkipOffer } from '@/lib/game';
+import { HANOI_RULES } from './engine';
 import styles from './hanoi.module.css';
 import { canMove, PEG_COUNT, stackOn, topDisk } from './rules';
+import type { HanoiAction, HanoiPuzzle, HanoiState } from './types';
 
 type HanoiView = GameView<HanoiPuzzle, HanoiState, HanoiAction>;
 
-export function HanoiScreen() {
-  return (
-    <GameShell
-      info={HANOI_INFO}
-      createSession={(options) => createHanoiSession(localHanoiReferee(options))}
-      solvedLabel="Solved"
-      board={(view) => <Board view={view} />}
-      facts={(view) => <Facts view={view} />}
-      skip={() => ({
-        label: 'Skip puzzle',
-        warning: `Counts as ${formatLimit(HANOI_INFO.limit_seconds)}. Click again to skip.`,
-        action: { type: 'skip' },
-      })}
-      outcome={(view) => <Outcome view={view} />}
-    />
-  );
+/** Skipping gives up the whole game, so it takes a second click. */
+export function offerSkip(): SkipOffer<HanoiAction> {
+  return {
+    label: 'Skip puzzle',
+    warning: `Counts as ${formatLimit(HANOI_RULES.limitSeconds)}. Click again to skip.`,
+    action: { type: 'skip' },
+  };
 }
 
 /** Disks are numbered from 1 for people, while the code counts from 0. */
@@ -49,7 +38,7 @@ function Disk({ disk, count }: { disk: number; count: number }) {
   );
 }
 
-function Board({ view }: { view: HanoiView }) {
+export function Board({ view }: { view: HanoiView }) {
   const { session, live, playable } = view;
   const { disks } = live.snap.state;
   /** The peg whose top disk is lifted, if any. */
@@ -163,7 +152,7 @@ function Target({ puzzle }: { puzzle: HanoiPuzzle }) {
   );
 }
 
-function Facts({ view }: { view: HanoiView }) {
+export function Facts({ view }: { view: HanoiView }) {
   const { puzzle, live } = view;
   const { moves } = live.snap.state;
   const extra = Math.max(0, moves - puzzle.minimum_moves);
@@ -185,7 +174,7 @@ function Facts({ view }: { view: HanoiView }) {
   );
 }
 
-function Outcome({ view }: { view: HanoiView }) {
+export function Outcome({ view }: { view: HanoiView }) {
   const { puzzle, live } = view;
   const { moves } = live.snap.state;
   if (live.snap.status !== 'solved') {

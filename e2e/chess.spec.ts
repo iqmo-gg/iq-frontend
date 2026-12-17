@@ -1,7 +1,15 @@
 import type { Page } from '@playwright/test';
 import { randomInt, seededRng } from '../src/lib/random';
-import samples from '../src/local/chess-samples.json';
-import { clockSeconds, expect, secondsFrom, shown, startGame, test } from './support';
+import samples from '../src/games/chess/samples.json';
+import {
+  clockSeconds,
+  expect,
+  secondsFrom,
+  shown,
+  skipUnlessLive,
+  startGame,
+  test,
+} from './support';
 
 type Sample = (typeof samples)[number];
 
@@ -52,6 +60,8 @@ async function fen(page: Page): Promise<string> {
 }
 
 test.describe('chess', () => {
+  test.beforeEach(({ request }) => skipUnlessLive(request, 'chess'));
+
   test('keeps the position hidden until Start', async ({ page }) => {
     await page.goto('/games/chess?seed=1');
     await expect(page.getByText('Find the checkmate in 1 or 2 moves.')).toBeVisible();

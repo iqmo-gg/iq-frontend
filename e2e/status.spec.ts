@@ -68,9 +68,10 @@ test.describe('the status page', () => {
   });
 
   test('checks again on request', async ({ page, pageLog }) => {
-    await answerHealth(page, ['abort', { status: 200, database: 'ok' }]);
+    await answerHealth(page, ['abort']);
     await page.goto('/status');
     await expectRows(page, ['Not reachable', 'down'], ['Not reachable', 'down']);
+    await answerHealth(page, [{ status: 200, database: 'ok' }]);
     await page.getByRole('button', { name: 'Check again' }).click();
     await expectRows(page, ['Working', 'ok'], ['Working', 'ok']);
     pageLog.errors.length = 0;

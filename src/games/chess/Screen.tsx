@@ -3,13 +3,10 @@
 import type { Square } from 'chess.js';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
-import type { ChessAction, ChessPuzzle, ChessState } from '@/lib/contract';
 import { formatLimit } from '@/lib/format';
-import { localChessReferee } from '@/local';
-import { CHESS_INFO } from '../info';
-import { createChessSession } from '../sessions';
-import { GameShell, type GameView } from '../shell/GameShell';
+import type { GameView, SkipOffer } from '@/lib/game';
 import styles from './chess.module.css';
+import { CHESS_RULES } from './judge';
 import {
   isPromotion,
   movesBetween,
@@ -21,6 +18,7 @@ import {
   type PromotionPiece,
   toUci,
 } from './position';
+import type { ChessAction, ChessPuzzle, ChessState } from './types';
 
 type ChessView = GameView<ChessPuzzle, ChessState, ChessAction>;
 
@@ -36,22 +34,13 @@ const WRONG: CSSProperties = { backgroundColor: 'rgba(198, 40, 40, 0.6)' };
 const QUIET_TARGET = 'radial-gradient(circle, rgba(27, 31, 36, 0.35) 21%, transparent 23%)';
 const CAPTURE_TARGET = 'radial-gradient(circle, transparent 76%, rgba(27, 31, 36, 0.35) 78%)';
 
-export function ChessScreen() {
-  return (
-    <GameShell
-      info={CHESS_INFO}
-      createSession={(options) => createChessSession(localChessReferee(options))}
-      solvedLabel="Solved"
-      board={(view) => <Board view={view} />}
-      facts={(view) => <Facts view={view} />}
-      skip={() => ({
-        label: 'Skip puzzle',
-        warning: `Counts as ${formatLimit(CHESS_INFO.limit_seconds)}. Click again to skip.`,
-        action: { type: 'skip' },
-      })}
-      outcome={(view) => <Outcome view={view} />}
-    />
-  );
+/** Skipping gives up the whole game, so it takes a second click. */
+export function offerSkip(): SkipOffer<ChessAction> {
+  return {
+    label: 'Skip puzzle',
+    warning: `Counts as ${formatLimit(CHESS_RULES.limitSeconds)}. Click again to skip.`,
+    action: { type: 'skip' },
+  };
 }
 
 /** A move the player made that the referee has not confirmed, or has refused. */
@@ -60,7 +49,7 @@ interface Attempt {
   wrong: boolean;
 }
 
-function Board({ view }: { view: ChessView }) {
+export function Board({ view }: { view: ChessView }) {
   const { session, puzzle, live, playable, finished } = view;
   const confirmed = live.snap.state.moves;
 
@@ -215,7 +204,7 @@ function Board({ view }: { view: ChessView }) {
   } else if (finished) {
     message = 'Not solved.';
   } else if (lastWasWrong) {
-    message = `Not that move. +${CHESS_INFO.wrong_move_penalty_seconds}s.`;
+    message = `Not that move. +${CHESS_RULES.wrongMovePenaltySeconds}s.`;
   } else if (playable) {
     const side = puzzle.player === 'white' ? 'White' : 'Black';
     message = `${side} to move. Mate in ${movesLeft}.`;
@@ -263,7 +252,7 @@ function Board({ view }: { view: ChessView }) {
   );
 }
 
-function Facts({ view }: { view: ChessView }) {
+export function Facts({ view }: { view: ChessView }) {
   const { puzzle, live } = view;
   const wrong = live.snap.state.wrong_moves;
   return (
@@ -280,7 +269,7 @@ function Facts({ view }: { view: ChessView }) {
   );
 }
 
-function Outcome({ view }: { view: ChessView }) {
+export function Outcome({ view }: { view: ChessView }) {
   const wrong = view.live.snap.state.wrong_moves;
   if (view.live.snap.status !== 'solved' || wrong === 0) {
     return null;

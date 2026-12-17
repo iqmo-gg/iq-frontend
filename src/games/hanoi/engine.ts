@@ -1,18 +1,12 @@
-import {
-  ContractError,
-  type HanoiAction,
-  type HanoiPuzzle,
-  type HanoiState,
-  type Snapshot,
-} from '@/lib/contract';
 import { type Anchored, secondsUsed, wireSeconds } from '@/lib/anchored';
-import { settleTimed, unsolved } from '../timed';
+import { ContractError, type Snapshot } from '@/lib/contract';
+import { settleTimed, unsolved } from '@/lib/timed';
 import { canMove, moveDisk, samePosition } from './rules';
+import type { HanoiAction, HanoiPuzzle, HanoiState } from './types';
 
 /**
  * The Hanoi rules as pure functions.
- * The browser runs them to react at once, and the stand-in backend in `src/local` runs them to keep score.
- * The real backend has to follow the same rules.
+ * The screen runs them to react at once, and the referee runs them to keep score.
  */
 
 export interface HanoiRules {
@@ -21,15 +15,7 @@ export interface HanoiRules {
   extraMovePenaltySeconds: number;
 }
 
-export function hanoiRulesFor(info: {
-  limit_seconds: number;
-  extra_move_penalty_seconds: number;
-}): HanoiRules {
-  return {
-    limitSeconds: info.limit_seconds,
-    extraMovePenaltySeconds: info.extra_move_penalty_seconds,
-  };
-}
+export const HANOI_RULES: HanoiRules = { limitSeconds: 120, extraMovePenaltySeconds: 2 };
 
 export function initialHanoi(puzzle: HanoiPuzzle): Snapshot<HanoiState> {
   return {

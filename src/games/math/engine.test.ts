@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { type Anchored, begin } from '@/lib/anchored';
-import type { MathAction, MathPuzzle, MathState } from '@/lib/contract';
 import {
   applyMath,
   initialMath,
@@ -11,6 +10,7 @@ import {
   wireMath,
 } from './engine';
 import { answerOf, formatQuestion, speakQuestion } from './rules';
+import type { MathAction, MathPuzzle, MathState } from './types';
 
 const RULES: MathRules = { questionSeconds: 15, graceSeconds: 1 };
 const T0 = 1_000_000;

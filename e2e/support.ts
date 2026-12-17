@@ -1,4 +1,10 @@
-import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import {
+  type APIRequestContext,
+  test as base,
+  expect,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 /**
  * Every test fails if the page logs an error or throws.
@@ -62,4 +68,10 @@ export function clockSeconds(text: string): number {
     throw new Error(`Not a clock: ${text}`);
   }
   return Number(match[1]) * 60 + Number(match[2]);
+}
+
+/** Skips a test while its game is not playable, which shows as a home page card without a link. */
+export async function skipUnlessLive(request: APIRequestContext, game: string) {
+  const home = await (await request.get('/')).text();
+  test.skip(!home.includes(`href="/games/${game}"`), `${game} is under maintenance`);
 }
