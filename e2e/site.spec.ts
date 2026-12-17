@@ -3,8 +3,8 @@ import { clockSeconds, expect, shown, test } from './support';
 test.describe('the site', () => {
   test('lists the three games with their rules and links', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('iqmo.gg');
-    await expect(page.getByRole('heading', { level: 1, name: 'iqmo.gg' })).toBeVisible();
+    await expect(page).toHaveTitle('IQ mo.gg');
+    await expect(page.getByRole('heading', { level: 1, name: 'IQ mo.gg' })).toBeVisible();
     for (const name of ['Math', 'Chess', 'Hanoi']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
       await expect(page.getByRole('link', { name: `Play ${name}` })).toBeVisible();
@@ -25,7 +25,7 @@ test.describe('the site', () => {
 
       await page.getByRole('link', { name: 'All games' }).click();
       await expect(page).toHaveURL('/');
-      await expect(page.getByRole('heading', { level: 1, name: 'iqmo.gg' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'IQ mo.gg' })).toBeVisible();
     });
   }
 
@@ -37,7 +37,7 @@ test.describe('the site', () => {
     await expect(shown(page, 'hanoi-board')).toBeVisible();
 
     await page.getByRole('link', { name: 'All games' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'iqmo.gg' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'IQ mo.gg' })).toBeVisible();
     await page.clock.fastForward(30_000);
 
     // Coming back finds the same game, 30 seconds further on.
@@ -57,7 +57,7 @@ test.describe('the site', () => {
     await expect(shown(page, 'chess-board')).toBeVisible();
 
     await page.getByRole('link', { name: 'All games' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'iqmo.gg' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'IQ mo.gg' })).toBeVisible();
     await page.clock.fastForward(200_000);
 
     await page.getByRole('link', { name: 'Play Chess' }).click();
