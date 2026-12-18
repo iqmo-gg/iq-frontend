@@ -1,0 +1,98 @@
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.progress {
+  color: var(--muted);
+}
+
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.answer {
+  width: 4.5ch;
+  padding: 4px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.answer:focus-visible {
+  border-color: var(--accent);
+  outline: 4px solid rgba(31, 95, 208, 0.22);
+  outline-offset: 0;
+}
+
+.marks {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.mark[data-outcome='answered'] {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+.mark[data-outcome='skipped'] {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.mark[data-outcome='current'] {
+  border: 2px solid var(--accent);
+}
+
+.mark[data-outcome='waiting'] {
+  background: var(--wash);
+}
+
+.results {
+  width: 100%;
+  max-width: 520px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.results caption {
+  padding-bottom: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.results th,
+.results td {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.results th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
