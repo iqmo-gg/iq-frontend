@@ -181,15 +181,19 @@ test.describe('math', () => {
   });
 
   test('stays in step with a slow backend', async ({ page }) => {
+    // The fake clock stands still until the test runs it, so a slow reply cannot arrive on its own.
+    const start = new Date('2026-01-01T00:00:00Z');
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
     await startGame(page, 'math', 'seed=3&latency=400');
     // Start itself takes a round trip.
+    await page.clock.runFor(400);
     await expect(shown(page, 'progress')).toHaveText('Question 1 of 10');
     for (let question = 1; question <= 10; question++) {
-      // The next question is there at once, long before the reply to the last answer.
-      await expect(shown(page, 'progress')).toHaveText(`Question ${question} of 10`, {
-        timeout: 150,
-      });
+      // The next question is there at once, before the reply to the last answer.
+      await expect(shown(page, 'progress')).toHaveText(`Question ${question} of 10`);
       await answerOpenQuestion(page);
+      await page.clock.runFor(400);
     }
     await expect(shown(page, 'result')).toContainText('Finished');
     await expect(shown(page, 'tally')).toHaveText('10 answered.');

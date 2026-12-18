@@ -15,46 +15,43 @@ describe('Sequences rules', () => {
     expect(makePuzzle(seededRng(2))).not.toEqual(makePuzzle(seededRng(1)));
   });
 
-  it.each<{ sequence: Sequence; answers: number[] }>([
-    { sequence: [2, 3, 5, 8], answers: [12, 13] },
-    { sequence: [4, 6, 10, 16], answers: [24, 26] },
-    { sequence: [6, 9, 15, 24], answers: [36, 39] },
-  ])(
-    'rejects $sequence when different patterns predict different answers',
-    ({ sequence, answers }) => {
-      expect(possibleAnswers(sequence)).toEqual(new Set(answers));
-      expect(() => answerOf(sequence)).toThrow('Expected a sequence with one valid next term.');
-    },
-  );
+  // With five numbers, no two kinds read the same sequence two ways (searched over wide ranges),
+  // so there are no two-answer cases left to write. These are the sequences still refused.
+  it.each<{ sequence: Sequence; why: string }>([
+    { sequence: [50, 62, 50, 62, 50], why: 'it goes back and forth' },
+    { sequence: [1, 2, 4, 8, 17], why: 'it follows no pattern' },
+    { sequence: [300, 450, 600, 750, 900], why: 'its answer is above 999' },
+    { sequence: [0, 5, 10, 15, 20], why: 'it has a number below 1' },
+  ])('refuses $sequence because $why', ({ sequence }) => {
+    expect(() => answerOf(sequence)).toThrow('Expected a sequence with one valid next term.');
+  });
 
-  it('mixes all five patterns without ambiguity and keeps every term in range', () => {
-    // Seed 1557 previously generated 4, 6, 10, 16.
-    for (const seed of [1557, ...Array.from({ length: 250 }, (_, index) => index)]) {
-      const kinds = makePuzzle(seededRng(seed)).sequences.map((sequence) => {
-        const [a, b, c, d] = sequence;
-        const answer = answerOf(sequence);
-        for (const term of [...sequence, answer]) {
+  it.each<{ kind: string; sequence: Sequence; answer: number }>([
+    { kind: 'adding the same number', sequence: [5, 12, 19, 26, 33], answer: 40 },
+    { kind: 'multiplying by the same number', sequence: [3, 9, 27, 81, 243], answer: 729 },
+    { kind: 'growing steps', sequence: [2, 3, 5, 8, 12], answer: 17 },
+    { kind: 'alternating steps', sequence: [10, 15, 12, 17, 14], answer: 19 },
+    { kind: 'adding the previous two', sequence: [3, 5, 8, 13, 21], answer: 34 },
+  ])('reads $kind: $sequence', ({ sequence, answer }) => {
+    expect(possibleAnswers(sequence)).toEqual(new Set([answer]));
+    expect(answerOf(sequence)).toBe(answer);
+  });
+
+  it('makes only five-number sequences with one answer, in range, that never go back and forth', () => {
+    for (let seed = 0; seed < 2000; seed++) {
+      const { sequences } = makePuzzle(seededRng(seed));
+      expect(sequences).toHaveLength(5);
+      for (const sequence of sequences) {
+        expect(sequence).toHaveLength(5);
+        const answers = [...possibleAnswers(sequence)];
+        expect(answers).toHaveLength(1);
+        for (const term of [...sequence, ...answers]) {
           expect(Number.isInteger(term) && term >= 1 && term <= 999).toBe(true);
         }
-
-        const [first, second, third] = [b - a, c - b, d - c];
-        const factor = b / a;
-        const growth = second - first;
-        const candidates = [
-          first === second && second === third ? d + third : null,
-          c / b === factor && d / c === factor ? d * factor : null,
-          growth > 0 && third - second === growth ? d + third + growth : null,
-          first === third && first !== second ? d + second : null,
-          a + b === c && b + c === d ? c + d : null,
-        ];
-        expect(candidates.filter((value) => value !== null)).toEqual([answer]);
-        const kind = candidates.indexOf(answer);
-        if (kind === 2) {
-          expect(growth).toBe(1);
-        }
-        return kind;
-      });
-      expect(kinds.sort()).toEqual([0, 1, 2, 3, 4]);
+        // Going back and forth repeats a number, such as 50, 62, 50, 62.
+        expect(new Set(sequence).size).toBe(5);
+        expect(answerOf(sequence)).toBe(answers[0]);
+      }
     }
   });
 
@@ -115,15 +112,15 @@ describe('Sequences rules', () => {
     expect(late.live).toEqual(game.settle(next, 120_000));
   });
 
-  it('advances one sequence on a skip and adds 15 seconds to the final time', () => {
+  it('advances one sequence on a skip and adds 24 seconds to the final time', () => {
     const { game, live, answers } = started();
     const skip = { type: 'skip', index: 0 } as const;
     const first = game.apply(live, skip, 4000);
     expect(first.accepted).toBe(true);
     expect(first.live.snap).toMatchObject({
       status: 'playing',
-      seconds: 19,
-      penalty_seconds: 15,
+      seconds: 28,
+      penalty_seconds: 24,
       state: { results: ['skipped'] },
     });
     expect(game.apply(first.live, skip, 5000)).toEqual({ live: first.live, accepted: false });
@@ -136,8 +133,8 @@ describe('Sequences rules', () => {
     }
     expect(current.snap).toMatchObject({
       status: 'solved',
-      seconds: 60,
-      penalty_seconds: 15,
+      seconds: 69,
+      penalty_seconds: 24,
       state: { results: ['skipped', 'answered', 'answered', 'answered', 'answered'] },
     });
   });
@@ -149,13 +146,29 @@ describe('Sequences rules', () => {
       current = game.apply(current, { type: 'answer', index, value }, (index + 1) * 20_000).live;
     }
 
-    const last = game.apply(current, { type: 'skip', index: 4 }, 105_000);
+    const last = game.apply(current, { type: 'skip', index: 4 }, 96_000);
     expect(last.accepted).toBe(true);
     expect(last.live.snap).toMatchObject({
       status: 'unsolved',
       seconds: 120,
-      penalty_seconds: 15,
+      penalty_seconds: 24,
       state: { results: ['answered', 'answered', 'answered', 'answered', 'skipped'] },
+    });
+  });
+
+  it('ends unsolved at 120 seconds when all five sequences are skipped at once', () => {
+    const { game, live } = started();
+    let current = live;
+    for (let index = 0; index < 5; index++) {
+      const result = game.apply(current, { type: 'skip', index }, 0);
+      expect(result.accepted).toBe(true);
+      current = result.live;
+    }
+    expect(current.snap).toMatchObject({
+      status: 'unsolved',
+      seconds: 120,
+      penalty_seconds: 120,
+      state: { results: Array(5).fill('skipped') },
     });
   });
 });

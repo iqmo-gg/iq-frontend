@@ -1,6 +1,6 @@
 import { type Anchored, secondsUsed, wireSeconds } from '@/lib/anchored';
 import type { LocalGame } from '@/lib/game';
-import { type Rng, pick, randomInt, shuffled } from '@/lib/random';
+import { type Rng, pick, shuffled } from '@/lib/random';
 import { settleTimed } from '@/lib/timed';
 import type {
   Sequence,
@@ -11,31 +11,32 @@ import type {
 } from './types';
 
 export const LIMIT_SECONDS = 120;
-export const SKIP_SECONDS = 15;
+export const SEQUENCE_COUNT = 5;
+/** A skip costs its sequence's share of the limit, so skipping everything costs the whole limit. */
+export const SKIP_SECONDS = LIMIT_SECONDS / SEQUENCE_COUNT;
 const MAX_TERM = 999;
 
 /** Evaluate every matching pattern independently, including any constant positive gap growth. */
-export function possibleAnswers([a, b, c, d]: Sequence): ReadonlySet<number> {
-  const firstGap = b - a;
-  const secondGap = c - b;
-  const thirdGap = d - c;
-  const growth = secondGap - firstGap;
+export function possibleAnswers([a, b, c, d, e]: Sequence): ReadonlySet<number> {
+  const gaps = [b - a, c - b, d - c, e - d] as const;
+  const [first, second, third, fourth] = gaps;
+  const growth = second - first;
   const answers = new Set<number>();
 
-  if (firstGap === secondGap && secondGap === thirdGap) {
-    answers.add(d + thirdGap);
+  if (first === second && second === third && third === fourth) {
+    answers.add(e + fourth);
   }
-  if (a * c === b * b && b * d === c * c) {
-    answers.add((d * b) / a);
+  if (a * c === b * b && b * d === c * c && c * e === d * d) {
+    answers.add((e * e) / d);
   }
-  if (growth > 0 && thirdGap - secondGap === growth) {
-    answers.add(d + thirdGap + growth);
+  if (growth > 0 && third - second === growth && fourth - third === growth) {
+    answers.add(e + fourth + growth);
   }
-  if (firstGap === thirdGap && firstGap !== secondGap) {
-    answers.add(d + secondGap);
+  if (first === third && second === fourth && first !== second) {
+    answers.add(e + first);
   }
-  if (a + b === c && b + c === d) {
-    answers.add(c + d);
+  if (a + b === c && b + c === d && c + d === e) {
+    answers.add(d + e);
   }
   return answers;
 }
@@ -44,74 +45,103 @@ function isTerm(value: number): boolean {
   return Number.isInteger(value) && value >= 1 && value <= MAX_TERM;
 }
 
+/**
+ * The one answer of a sequence a player can fairly be asked about, or undefined.
+ * Every number shown and the answer are whole numbers from 1 to 999, no number repeats,
+ * and the kinds of sequence agree on exactly one answer.
+ */
 function uniqueAnswer(sequence: Sequence): number | undefined {
+  if (!sequence.every(isTerm) || new Set(sequence).size !== sequence.length) {
+    return undefined;
+  }
   const answers = possibleAnswers(sequence);
   const [answer] = answers;
-  return answers.size === 1 && isTerm(answer) ? answer : undefined;
+  return answers.size === 1 && answer !== undefined && isTerm(answer) ? answer : undefined;
 }
 
-/** Pick from a bounded set of generated candidates, so generation always terminates. */
-function chooseSequence(
-  rng: Rng,
-  min: number,
-  max: number,
-  generate: (parameter: number) => Sequence,
-): Sequence {
-  const eligible: Sequence[] = [];
-  for (let parameter = min; parameter <= max; parameter++) {
-    const sequence = generate(parameter);
-    if (sequence.every(isTerm) && uniqueAnswer(sequence) !== undefined) {
-      eligible.push(sequence);
-    }
+/** Every whole number from `min` to `max`. */
+function range(min: number, max: number): number[] {
+  const values: number[] = [];
+  for (let value = min; value <= max; value++) {
+    values.push(value);
   }
-  return pick(rng, eligible);
+  return values;
 }
 
+/** The kinds of sequence, each as every candidate it can make. */
+const KINDS: (() => Sequence[])[] = [
+  // Adding the same number.
+  () =>
+    range(2, 24).flatMap((step) =>
+      range(2, 70).map((s): Sequence => [s, s + step, s + 2 * step, s + 3 * step, s + 4 * step]),
+    ),
+  // Multiplying by the same number. Few fit under the limit, so every start counts.
+  () =>
+    range(2, 4).flatMap((factor) =>
+      range(1, MAX_TERM).map((s): Sequence => [
+        s,
+        s * factor,
+        s * factor ** 2,
+        s * factor ** 3,
+        s * factor ** 4,
+      ]),
+    ),
+  // Growing steps: each gap is one more than the last.
+  () =>
+    range(1, 18).flatMap((gap) =>
+      range(1, 60).map((s): Sequence => [
+        s,
+        s + gap,
+        s + 2 * gap + 1,
+        s + 3 * gap + 3,
+        s + 4 * gap + 6,
+      ]),
+    ),
+  // Alternating steps: up, then down, in turn.
+  () =>
+    range(3, 23).flatMap((up) =>
+      range(2, 12).flatMap((down) =>
+        range(20, 75).map((s): Sequence => [
+          s,
+          s + up,
+          s + up - down,
+          s + 2 * up - down,
+          s + 2 * up - 2 * down,
+        ]),
+      ),
+    ),
+  // Adding the previous two.
+  () =>
+    range(3, 45).flatMap((first) =>
+      range(first + 1, first + 24).map((second): Sequence => [
+        first,
+        second,
+        first + second,
+        first + 2 * second,
+        2 * first + 3 * second,
+      ]),
+    ),
+];
+
+let usableKinds: Sequence[][] | null = null;
+
+/**
+ * Every sequence of each kind that a player can fairly be asked about.
+ * They do not depend on the seed, so they are worked out once.
+ */
+export function usableSequences(): readonly (readonly Sequence[])[] {
+  if (usableKinds === null) {
+    usableKinds = KINDS.map((kind) =>
+      kind().filter((sequence) => uniqueAnswer(sequence) !== undefined),
+    );
+  }
+  return usableKinds;
+}
+
+/** Five sequences, one of each kind, in a random order. */
 export function makePuzzle(rng: Rng): SequencesPuzzle {
-  const step = randomInt(rng, 2, 24);
-  const addition = chooseSequence(rng, 2, 70, (start) => [
-    start,
-    start + step,
-    start + 2 * step,
-    start + 3 * step,
-  ]);
-
-  const factor = randomInt(rng, 2, 4);
-  const multiplication = chooseSequence(rng, 2, 24, (start) => [
-    start,
-    start * factor,
-    start * factor ** 2,
-    start * factor ** 3,
-  ]);
-
-  const gap = randomInt(rng, 1, 18);
-  const growing = chooseSequence(rng, 1, 60, (start) => [
-    start,
-    start + gap,
-    start + 2 * gap + 1,
-    start + 3 * gap + 3,
-  ]);
-
-  const up = randomInt(rng, 3, 23);
-  const down = randomInt(rng, 2, 12);
-  const alternating = chooseSequence(rng, 20, 75, (start) => [
-    start,
-    start + up,
-    start + up - down,
-    start + 2 * up - down,
-  ]);
-
-  const first = randomInt(rng, 3, 45);
-  const previousTwo = chooseSequence(rng, first + 1, first + 24, (second) => [
-    first,
-    second,
-    first + second,
-    first + 2 * second,
-  ]);
-
-  return {
-    sequences: shuffled(rng, [addition, multiplication, growing, alternating, previousTwo]),
-  };
+  const chosen = usableSequences().map((kind) => pick(rng, kind));
+  return { sequences: shuffled(rng, chosen) };
 }
 
 /** The generator and the referee use the same check to find the unique answer. */

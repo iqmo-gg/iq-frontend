@@ -117,7 +117,7 @@ function Results({ view }: { view: SequencesView }) {
                   ? answerOf(sequence)
                   : result === 'skipped'
                     ? 'Skipped'
-                    : '—'}
+                    : '-'}
               </td>
             </tr>
           );

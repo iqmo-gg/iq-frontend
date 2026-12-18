@@ -1,4 +1,5 @@
-export type Sequence = readonly [number, number, number, number];
+/** The five numbers a player sees. The answer is the sixth. */
+export type Sequence = readonly [number, number, number, number, number];
 
 export interface SequencesPuzzle {
   sequences: readonly Sequence[];

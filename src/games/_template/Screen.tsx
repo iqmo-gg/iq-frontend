@@ -54,7 +54,10 @@ export function Outcome({ view }: { view: TemplateView }) {
   return view.live.snap.status === 'solved' ? <p>Well doubled.</p> : null;
 }
 
-/** The skip button. A `warning` asks for a second click first. */
+/**
+ * The skip button. A `warning` asks for a second click first.
+ * A skip costs its part's share of the time limit: here the one puzzle, so the whole limit.
+ */
 export function offerSkip(): SkipOffer<TemplateAction> {
   return {
     label: 'Skip puzzle',

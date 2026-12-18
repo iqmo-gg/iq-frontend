@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { begin, isOver, round2 } from '@/lib/anchored';
+import type { GameView } from '@/lib/game';
 import { seededRng } from '@/lib/random';
 import { CHALLENGE_GAMES } from '@/lib/challenge/lineup';
 import template from './_template/game';
@@ -52,6 +53,36 @@ describe.each([...GAMES, template].map((game) => ({ id: game.info.id, game })))(
       expect(isOver(over.snap.status)).toBe(true);
       expect(over.snap.seconds).toBeLessThanOrEqual(info.limit_seconds);
       expect(game.deadline(play.puzzle, over)).toBeNull();
+    });
+
+    it('never lets giving up beat playing', () => {
+      // Skip everything the moment the game starts: that must cost at least the whole time limit.
+      const play = game.create(seededRng(7));
+      let live = begin(play.initial, start);
+      let skips = 0;
+      while (!isOver(live.snap.status)) {
+        const view = {
+          // The skip offer only looks at the puzzle and the state, so no session is needed.
+          session: undefined as never,
+          puzzle: play.puzzle,
+          live,
+          playable: true,
+          finished: false,
+        } satisfies GameView<unknown, unknown, unknown>;
+        const offer = game.screen.skip(view);
+        if (offer === null) {
+          break;
+        }
+        skips += 1;
+        if (skips > 1000) {
+          throw new Error('The game still offers a skip after 1,000 of them.');
+        }
+        live = play.apply(live, offer.action, start).live;
+      }
+      if (skips > 0) {
+        expect(isOver(live.snap.status)).toBe(true);
+        expect(live.snap.seconds).toBeGreaterThanOrEqual(info.limit_seconds);
+      }
     });
 
     it('reports times to a hundredth of a second', () => {

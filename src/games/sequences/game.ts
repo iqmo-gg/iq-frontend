@@ -1,6 +1,12 @@
 import type { GameDefinition } from '@/lib/game';
 import { timedDeadline } from '@/lib/timed';
-import { applySequences, createSequencesGame, LIMIT_SECONDS, settleSequences } from './rules';
+import {
+  applySequences,
+  createSequencesGame,
+  LIMIT_SECONDS,
+  SKIP_SECONDS,
+  settleSequences,
+} from './rules';
 import { Board, Facts, offerSkip, Outcome } from './Screen';
 import type { SequencesAction, SequencesPuzzle, SequencesState } from './types';
 
@@ -8,7 +14,7 @@ const sequences: GameDefinition<SequencesPuzzle, SequencesState, SequencesAction
   info: {
     id: 'sequences',
     name: 'Sequences',
-    rule: 'Find the next number in each of five sequences.',
+    rule: `Find the next number in each of five sequences. Skipping one adds ${SKIP_SECONDS} seconds.`,
     limit_seconds: LIMIT_SECONDS,
     status: 'live',
   },

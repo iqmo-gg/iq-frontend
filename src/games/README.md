@@ -16,6 +16,7 @@ Agents adding a game also follow the `add-game` skill, which gives the order of 
 7. Add one line to `GAMES` in `src/games/index.ts`.
 8. Add one browser test, `e2e/<id>.spec.ts`.
    It starts the game with `?seed=`, plays it to a solved result, and skips it to an unsolved one.
+   Start it with `skipUnlessLive`, so it is skipped and not failed while the game is under maintenance.
    `e2e/support.ts` has the helpers, such as `startGame` and `shown`.
 9. Run `npm run check` and `npm run test:e2e`, then play it with `npm run dev` at `/games/<id>`.
 
@@ -47,6 +48,15 @@ Question banks and images go in the game's folder too.
   Use the `now` and `rng` you are given, so the same seed always gives the same puzzle.
 - A game ends as solved or unsolved, and its score is its time.
 - Mistakes add seconds, and they never end the game by themselves.
+- Giving up must never beat playing.
+  A skip costs its part's full share of the time limit, so skipping the whole game costs the whole limit.
+  Math skips a question for 15 of its 150 seconds, and Chess skips its one puzzle for all 120.
+  `games.test.ts` checks this for every game.
+- Guessing must not beat thinking either.
+  If a player could reach the answer by trying every choice, a wrong try has to cost seconds.
+- Every puzzle has exactly one right answer.
+  A generator that can make a puzzle with two fair answers must find and drop it.
+  Test that over many seeds, because one seed proves nothing.
 - Stay inside your folder.
   Outside it, only your line in `src/games/index.ts` and your `e2e/<id>.spec.ts`.
   Anything else in `src/lib`, another game, or the backend needs a maintainer, so ask.
