@@ -171,6 +171,8 @@
 .quote {
   font-size: 1.125rem;
   font-style: italic;
+  padding-bottom: 10px;
+  padding-top: 10px;
 }
 
 .standing {

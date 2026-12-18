@@ -7,27 +7,52 @@ export interface QuoteSet {
 /** Edit freely: add or remove sets, move the limits, add quotes. `from` is the lowest IQ of a set. */
 export const QUOTE_SETS: QuoteSet[] = [
   {
-    from: 110,
+    from: 120,
     quotes: [
-      'Placeholder 1 for 110 to 160.',
-      'Placeholder 2 for 110 to 160.',
-      'Placeholder 3 for 110 to 160.',
+      'Harvard is calling',
+      'Academic weapon',
+      'Unbearable at dinner parties',
+      "That's my quant",
+      'Too many thoughts, not enough employment',
     ],
   },
   {
-    from: 90,
+    from: 105,
     quotes: [
-      'Placeholder 1 for 90 to 109.',
-      'Placeholder 2 for 90 to 109.',
-      'Placeholder 3 for 90 to 109.',
+      'Big fish in a suspiciously small pond',
+      'Potentially employable',
+      'Insufferable at parties',
+      'Intellectually above sea level',
+    ],
+  },
+  {
+    from: 95,
+    quotes: [
+      'Default Fortnite skin', 
+      'Statistically an NPC', 
+      'The control group', 
+      'A tool in a shed', 
+      'Aggressively mediocre'
+    ],
+  },
+  {
+    from: 80,
+    quotes: [
+      'Almost sentient',
+      'Slightly smarter than an investment banker',
+      "It's over. Start jestermaxxing",
+      'A solid argument against standardized testing',
+      'Catastrophic cognitive recession',
     ],
   },
   {
     from: 60,
     quotes: [
-      'Placeholder 1 for 60 to 89.',
-      'Placeholder 2 for 60 to 89.',
-      'Placeholder 3 for 60 to 89.',
+      'Room temperature IQ',
+      "Yep, you're banned",
+      'A worthy opponent for a CAPTCHA',
+      "You have two brain cells, and they're fighting for third place",
+      "Lights are on, nobody's home",
     ],
   },
 ];
