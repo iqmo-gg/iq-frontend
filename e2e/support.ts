@@ -70,8 +70,106 @@ export function clockSeconds(text: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
-/** Skips a test while its game is not playable, which shows as a home page card without a link. */
+/** Skips a test while its game is not playable, which shows as a games page card without a link. */
 export async function skipUnlessLive(request: APIRequestContext, game: string) {
-  const home = await (await request.get('/')).text();
-  test.skip(!home.includes(`href="/games/${game}"`), `${game} is under maintenance`);
+  const games = await (await request.get('/games')).text();
+  test.skip(!games.includes(`href="/games/${game}"`), `${game} is under maintenance`);
+}
+
+/** What the browser sends to save one finished game. */
+export interface PostedResult {
+  day: string;
+  game: string;
+  player: string;
+  seconds: number;
+  solved: boolean;
+  penalty_seconds: number;
+}
+
+export interface FakeBackend {
+  /** Every save the fake answered, in order, repeats included. */
+  posted: PostedResult[];
+  /** While true, every call fails as if the backend were down. */
+  failing: boolean;
+}
+
+/** The score the fake gives every result. */
+export const FAKE_SCORE = 111;
+
+/**
+ * Stands in for the results and day addresses of the backend, so a test never reaches a real one.
+ * It keeps results in memory for as long as the test runs, like the real one with one result per day, game and player.
+ * Every score is 111, and the number of players is the number of different players it has seen.
+ */
+export async function fakeBackend(page: Page): Promise<FakeBackend> {
+  const backend: FakeBackend = { posted: [], failing: false };
+  const stored: PostedResult[] = [];
+
+  const view = (day: string, player: string) => {
+    const games: object[] = [];
+    const seen = new Set<string>();
+    for (const first of stored) {
+      if (first.day !== day || seen.has(first.game)) {
+        continue;
+      }
+      seen.add(first.game);
+      const all = stored.filter(({ day: d, game }) => d === day && game === first.game);
+      const mine = all.find((one) => one.player === player);
+      let total = 0;
+      for (const { seconds } of all) {
+        total += seconds;
+      }
+      games.push({
+        game: first.game,
+        players: all.length,
+        typical_seconds: Math.round((total / all.length) * 10) / 10,
+        yours:
+          mine === undefined
+            ? null
+            : {
+                seconds: mine.seconds,
+                solved: mine.solved,
+                penalty_seconds: mine.penalty_seconds,
+                score: FAKE_SCORE,
+              },
+      });
+    }
+    return { day, games };
+  };
+
+  await page.route('**/api/results', async (route) => {
+    if (backend.failing) {
+      await route.abort();
+      return;
+    }
+    const body = route.request().postDataJSON() as PostedResult;
+    backend.posted.push(body);
+    const known = stored.some(
+      ({ day, game, player }) => day === body.day && game === body.game && player === body.player,
+    );
+    if (!known) {
+      stored.push(body);
+    }
+    await route.fulfill({ json: view(body.day, body.player) });
+  });
+  await page.route('**/api/days/*', async (route) => {
+    if (backend.failing) {
+      await route.abort();
+      return;
+    }
+    const url = new URL(route.request().url());
+    const day = url.pathname.split('/').pop() ?? '';
+    await route.fulfill({ json: view(day, url.searchParams.get('player') ?? '') });
+  });
+  return backend;
+}
+
+/**
+ * Drops the console errors that Chrome writes for requests the test made fail on purpose.
+ * Any other error stays, and still fails the test.
+ */
+export function forgetFailedRequests(log: { errors: string[] }) {
+  const others = log.errors.filter((message) => !message.startsWith('Failed to load resource'));
+  log.errors.length = 0;
+  log.errors.push(...others);
 }

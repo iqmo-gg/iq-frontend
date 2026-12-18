@@ -14,10 +14,20 @@ import { type Anchored, begin } from './anchored';
  * Results are taken on good faith, so nothing here is safe against cheating.
  */
 
+/** How long a puzzle is expected to take, before anyone has played it. */
+export interface Estimate {
+  /** The time an average player needs. */
+  seconds: number;
+  /** How far apart players' times are, as a ratio: 0.35 is close together, 0.9 is far apart. */
+  spread: number;
+}
+
 /** One play of a game: the puzzle, its rules and any secret it needs to judge actions. */
 export interface LocalGame<P, S, A> {
   /** What the screen is allowed to see. */
   puzzle: P;
+  /** Scores start from this, and real times take over as people play. */
+  estimate: Estimate;
   initial: Snapshot<S>;
   /** Closes whatever has run out of time. Returns the same object when nothing changed. */
   settle(live: Anchored<S>, now: number): Anchored<S>;

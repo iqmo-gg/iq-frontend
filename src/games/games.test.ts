@@ -26,6 +26,13 @@ describe.each([...GAMES, template].map((game) => ({ id: game.info.id, game })))(
       expect(game.create(seededRng(7)).puzzle).toEqual(game.create(seededRng(7)).puzzle);
     });
 
+    it('estimates how long its puzzle takes', () => {
+      const { estimate } = game.create(seededRng(7));
+      expect(estimate.seconds).toBeGreaterThan(0);
+      expect(estimate.seconds).toBeLessThanOrEqual(info.limit_seconds);
+      expect(estimate.spread).toBeGreaterThan(0);
+    });
+
     it('starts out waiting, with no time used', () => {
       const { initial } = game.create(seededRng(7));
       expect(initial).toMatchObject({ status: 'waiting', seconds: 0, penalty_seconds: 0 });

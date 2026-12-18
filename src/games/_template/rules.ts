@@ -19,6 +19,8 @@ export function createTemplateGame(
   const puzzle = makePuzzle(rng);
   return {
     puzzle,
+    // A guess at an average player's time, and how far apart times are (0.35 close, 0.9 far).
+    estimate: { seconds: 8, spread: 0.5 },
     initial: {
       status: 'waiting',
       started_at: null,

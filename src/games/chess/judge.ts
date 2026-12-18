@@ -131,6 +131,8 @@ export function localChessGame(
   return {
     // Only these four fields reach the screen. The solution stays here.
     puzzle: { game: 'chess', fen: record.fen, player: record.player, mate_in: record.mate_in },
+    // 40 seconds at a rating of 1000, doubling every 400 points.
+    estimate: { seconds: 40 * 2 ** ((record.rating - 1000) / 400), spread: 0.9 },
     initial: initialChess(),
     settle: (live, now) => settleTimed(rules.limitSeconds, live, now),
     apply: (live, action, now) => applyChess(record, rules, live, action, now),

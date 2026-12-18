@@ -10,7 +10,7 @@ const chess: GameDefinition<ChessPuzzle, ChessState, ChessAction> = {
     name: 'Chess',
     rule: 'Find the checkmate in 1 or 2 moves. A wrong move adds 10 seconds.',
     limit_seconds: CHESS_RULES.limitSeconds,
-    status: 'maintenance',
+    status: 'live',
   },
   create: (rng) => localChessGame(rng),
   deadline: (_puzzle, live) => timedDeadline(CHESS_RULES.limitSeconds, live),

@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { GAMES } from '@/games';
-import { formatLimit } from '@/lib/format';
+import { NewPlayerButton } from './NewPlayerButton';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -10,31 +9,23 @@ export default function Home() {
       <p className={styles.lead}>
         Three quick games against the clock. Your score is your time, and mistakes add seconds.
       </p>
-      <ul className={styles.games}>
-        {GAMES.map(({ info }) => (
-          <li
-            key={info.id}
-            className={styles.game}
-            data-testid={`game-card-${info.id}`}
-            data-status={info.status}
-          >
-            <h2>{info.name}</h2>
-            <p>{info.rule}</p>
-            <p className={styles.muted}>Time limit {formatLimit(info.limit_seconds)}.</p>
-            {info.status === 'live' ? (
-              // Loads the whole game page ahead, so it opens at once.
-              <Link href={`/games/${info.id}`} prefetch={true}>
-                Play {info.name}
-              </Link>
-            ) : (
-              <p className={styles.closed}>Under maintenance</p>
-            )}
-          </li>
-        ))}
+      <ul className={styles.menu}>
+        <li className={styles.card} data-testid="menu-challenge">
+          <h2>Challenge</h2>
+          <p>Today&apos;s games, one attempt.</p>
+          <Link href="/challenge" prefetch={true}>
+            Play today&apos;s challenge
+          </Link>
+        </li>
+        <li className={styles.card} data-testid="menu-head-to-head" data-status="soon">
+          <h2>Head-to-head</h2>
+          <p>Race a friend on the same puzzles.</p>
+          <p className={styles.closed}>Coming later</p>
+        </li>
       </ul>
       <p className={styles.muted}>
-        This is a practice build with sample puzzles. Nothing is saved or ranked yet.{' '}
-        <Link href="/status">Status</Link>
+        <Link href="/games">Play single games</Link> · <Link href="/status">Status</Link> ·{' '}
+        <NewPlayerButton />
       </p>
     </main>
   );

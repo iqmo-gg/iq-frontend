@@ -57,6 +57,8 @@ export function localMathGame(rng: Rng): LocalGame<MathPuzzle, MathState, MathAc
   const rules = MATH_RULES;
   return {
     puzzle,
+    // The mix of questions never changes, so neither does the estimate.
+    estimate: { seconds: 45, spread: 0.35 },
     initial: initialMath(),
     settle: (live, now) => settleMath(puzzle, rules, live, now),
     apply: (live, action, now) => applyMath(puzzle, rules, live, action, now),

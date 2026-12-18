@@ -11,7 +11,7 @@ const hanoi: GameDefinition<HanoiPuzzle, HanoiState, HanoiAction> = {
     name: 'Hanoi',
     rule: "Move the disks to match the target. A disk can't go on a smaller one, and each move over the minimum adds 2 seconds.",
     limit_seconds: HANOI_RULES.limitSeconds,
-    status: 'maintenance',
+    status: 'live',
   },
   create: localHanoiGame,
   deadline: (_puzzle, live) => timedDeadline(HANOI_RULES.limitSeconds, live),

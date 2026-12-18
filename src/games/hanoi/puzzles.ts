@@ -45,6 +45,7 @@ export function localHanoiGame(rng: Rng): LocalGame<HanoiPuzzle, HanoiState, Han
   const rules = HANOI_RULES;
   return {
     puzzle,
+    estimate: { seconds: 4.5 * puzzle.minimum_moves, spread: 0.5 },
     initial: initialHanoi(puzzle),
     settle: (live, now) => settleTimed(rules.limitSeconds, live, now),
     apply: (live, action, now) => applyHanoi(puzzle, rules, live, action, now),

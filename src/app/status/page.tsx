@@ -12,7 +12,7 @@ export default function StatusPage() {
       <p className={styles.lead}>Checks that the site, the backend and the database are talking.</p>
       <StatusPanel />
       <p>
-        <Link href="/">All games</Link>
+        <Link href="/">Home</Link>
       </p>
     </main>
   );

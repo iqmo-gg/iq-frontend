@@ -3,7 +3,7 @@ import type { Referee } from './contract';
 import type { GameDefinition } from './game';
 import type { LocalOptions } from './options';
 import { seededRng } from './random';
-import { LocalReferee, withLatency } from './referee';
+import { type Estimate, LocalReferee, withLatency } from './referee';
 import { GameSession } from './session';
 
 /** Lets tests swap in a clock they control. */
@@ -12,18 +12,26 @@ export interface SessionEnvironment {
   timers?: Timers;
 }
 
-/** Starts a new play of a game: a fresh puzzle, its referee and the session the screen follows. */
+export interface NewSession<P, S, A> {
+  session: GameSession<P, S, A>;
+  /** How long this puzzle is expected to take. */
+  estimate: Estimate;
+}
+
+/** Sets up a new play of a game: a fresh puzzle, its referee and the session the screen follows. */
 export function createSession<P, S, A>(
   game: GameDefinition<P, S, A>,
   options: LocalOptions,
   environment: SessionEnvironment = {},
-): GameSession<P, S, A> {
-  const referee = new LocalReferee(game.create(seededRng(options.seed)), environment.clock);
-  return connectSession(
+): NewSession<P, S, A> {
+  const play = game.create(seededRng(options.seed));
+  const referee = new LocalReferee(play, environment.clock);
+  const session = connectSession(
     game,
     withLatency(referee, options.latencyMs, environment.timers),
     environment,
   );
+  return { session, estimate: play.estimate };
 }
 
 /** Connects a game to a referee that already exists. */

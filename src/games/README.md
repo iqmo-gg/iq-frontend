@@ -6,6 +6,7 @@ A game is one folder in here.
 1. Copy `_template` to `src/games/<id>`, where `<id>` is a short lower-case name.
 2. Fill in `game.ts`: the id, the name, a one-line rule, the time limit and the status.
 3. Describe the puzzle, the state and the actions in `types.ts`, then write how they work in `rules.ts`.
+   Give each puzzle an `estimate`: the seconds an average player needs, and how far apart times are.
 4. Draw the game in `Screen.tsx`.
 5. Add the game to the list in `src/games/index.ts`.
 6. Run `npm run check`, then `npm run dev` and play it at `/games/<id>`.
@@ -15,7 +16,7 @@ Question banks, images and tests go in the same folder.
 ## Status
 
 - `live`: the game can be played.
-- `maintenance`: the game is greyed out on the home page and cannot be started.
+- `maintenance`: the game is greyed out on the games page and cannot be started.
 
 ## Four rules
 

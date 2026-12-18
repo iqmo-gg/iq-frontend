@@ -38,3 +38,13 @@ export function formatLimit(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   return `${minutes}:${String(seconds - minutes * 60).padStart(2, '0')}`;
 }
+
+/** An average time to the tenth, such as `43.1s` or `1:23.2`. */
+export function formatTypical(seconds: number): string {
+  const tenths = Math.round(Math.max(0, seconds) * 10);
+  if (tenths < 600) {
+    return `${(tenths / 10).toFixed(1)}s`;
+  }
+  const minutes = Math.floor(tenths / 600);
+  return `${minutes}:${((tenths - minutes * 600) / 10).toFixed(1).padStart(4, '0')}`;
+}

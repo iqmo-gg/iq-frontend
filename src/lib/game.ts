@@ -4,7 +4,7 @@ import type { Rng } from './random';
 import type { LocalGame } from './referee';
 import type { GameSession, Optimism } from './session';
 
-export type { LocalGame } from './referee';
+export type { Estimate, LocalGame } from './referee';
 
 /**
  * What a game is. Every folder in `src/games` exports one `GameDefinition` from its `game.ts`.

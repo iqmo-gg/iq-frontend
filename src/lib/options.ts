@@ -1,3 +1,5 @@
+import { isDay } from './challenge/day';
+
 /** Settings for one play of a game. */
 export interface LocalOptions {
   /** The same seed always gives the same puzzle. */
@@ -14,11 +16,41 @@ export interface LocalOptions {
 export function readLocalOptions(search: string, run: number): LocalOptions {
   const params = new URLSearchParams(search);
   const seed = wholeNumber(params.get('seed'));
-  const latency = wholeNumber(params.get('latency'));
   return {
     seed: seed === null ? Math.floor(Math.random() * 0x100000000) : seed + run,
-    latencyMs: latency === null ? 0 : Math.min(latency, 5000),
+    latencyMs: readLatency(params),
   };
+}
+
+/** Settings for a visit to the challenge. */
+export interface ChallengeOptions {
+  /** The day to play instead of today. */
+  day: string | null;
+  /** Forget this day's attempt in the browser first. */
+  reset: boolean;
+  /** The first game's seed, and each later game adds one. Null uses the day's own puzzles. */
+  seed: number | null;
+  latencyMs: number;
+}
+
+/**
+ * Reads the challenge's testing switches from the page address.
+ * `?day=2026-12-01` plays that day, and `?reset=1` forgets its attempt.
+ * `?seed=7` and `?latency=200` work as they do for a single game.
+ */
+export function readChallengeOptions(search: string): ChallengeOptions {
+  const params = new URLSearchParams(search);
+  const day = params.get('day');
+  return {
+    day: day !== null && isDay(day) ? day : null,
+    reset: params.get('reset') === '1',
+    seed: wholeNumber(params.get('seed')),
+    latencyMs: readLatency(params),
+  };
+}
+
+function readLatency(params: URLSearchParams): number {
+  return Math.min(wholeNumber(params.get('latency')) ?? 0, 5000);
 }
 
 function wholeNumber(text: string | null): number | null {

@@ -14,7 +14,7 @@ const template: GameDefinition<TemplatePuzzle, TemplateState, TemplateAction> = 
     rule: 'Double the number as fast as you can. A wrong answer adds 5 seconds.',
     // The most a game can take, penalties included.
     limit_seconds: LIMIT_SECONDS,
-    // 'live' can be played. 'maintenance' greys the game out on the home page.
+    // 'live' can be played. 'maintenance' greys the game out on the games page.
     status: 'live',
   },
   // Makes a new puzzle and its judge.

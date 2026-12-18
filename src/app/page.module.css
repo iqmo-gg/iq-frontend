@@ -1,3 +1,4 @@
+/* The home page and the games page share these. */
 .page {
   max-width: 980px;
   margin: 0 auto;
@@ -9,15 +10,23 @@
   font-size: 1.125rem;
 }
 
+.menu,
 .games {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 28px;
   list-style: none;
 }
 
-.game {
+.menu {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.games {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -26,15 +35,16 @@
   border-radius: var(--radius);
 }
 
-.game a,
+.card a,
 .closed {
   margin-top: auto;
   padding-top: 8px;
   font-weight: 600;
 }
 
-/* A game that cannot be played right now. */
-.game[data-status='maintenance'] {
+/* Something that cannot be played right now. */
+.card[data-status='maintenance'],
+.card[data-status='soon'] {
   color: var(--muted);
   border-style: dashed;
   opacity: 0.55;
@@ -42,6 +52,17 @@
 
 .muted {
   color: var(--muted);
+}
+
+/* A button that looks like the links beside it. */
+.asLink,
+.asLink:hover {
+  padding: 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration: underline;
 }
 
 @media (max-width: 899px) {

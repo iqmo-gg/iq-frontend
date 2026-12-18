@@ -98,7 +98,8 @@ test.describe('math', () => {
       sum += secondsFrom(cell);
     }
     const total = secondsFrom(await shown(page, 'final-time').innerText());
-    expect(Math.abs(sum - total)).toBeLessThan(0.005);
+    // A finished time is never below 0.1s, and this test can answer faster than that.
+    expect(Math.abs(Math.max(0.1, sum) - total)).toBeLessThan(0.005);
 
     await expect(page.getByRole('button', { name: 'Play again' })).toBeFocused();
     await expect(page.getByRole('button', { name: /Skip/ })).toHaveCount(0);
