@@ -76,3 +76,65 @@
 .gap th {
   border-top: 3px double var(--line);
 }
+
+/* The compact leaderboard beside the day's result. */
+.mini {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.miniTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.miniTable th,
+.miniTable td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.miniRankColumn {
+  width: 4em;
+}
+
+.miniIqColumn {
+  width: 3em;
+}
+
+.miniRank {
+  color: var(--muted);
+}
+
+.miniName {
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniTable td:last-child {
+  text-align: right;
+}
+
+.miniTable tr[data-you='true'] {
+  background: rgba(31, 95, 208, 0.08);
+}
+
+.miniTable tr[data-you='true'] th {
+  font-weight: 600;
+}
+
+/* For screen readers only: the column names the compact table does not show. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

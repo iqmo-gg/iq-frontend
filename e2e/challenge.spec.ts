@@ -240,11 +240,34 @@ test.describe('nicknames and the leaderboard', () => {
     await expect(shown(page, 'standing-rank')).toHaveText("1st of 2 on today's leaderboard");
     await expect(shown(page, 'standing-mogged')).toHaveText('You mogged 1 player.');
 
-    await page.getByRole('link', { name: 'See the leaderboard' }).click();
+    await shown(page, 'mini-board').getByRole('link', { name: 'See the leaderboard' }).click();
     await expect(page).toHaveURL('/leaderboard');
     await expect(shown(page, 'board-row')).toHaveCount(2);
     await expect(shown(page, 'board-count')).toContainText('2 players');
     await expectOwnRow(page, 'Trinity');
+  });
+
+  test('lists the player in the compact leaderboard and links to the full one', async ({
+    page,
+  }) => {
+    await fakeBackend(page);
+    await page.clock.install();
+    await playWholeDay(page);
+    await joinAs(page, 'Neo');
+
+    // The header row is hidden, so look at the name and IQ cells and not at the whole text.
+    const mini = shown(page, 'mini-board');
+    const rows = mini.getByTestId('mini-board-row');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toHaveAttribute('data-rank', '1');
+    await expect(rows).toHaveAttribute('data-you', 'true');
+    await expect(rows.getByRole('rowheader')).toHaveText('Neo');
+    await expect(rows.getByRole('cell').last()).toHaveText('111');
+    await expect(rows).not.toContainText('0001');
+
+    await mini.getByRole('link', { name: 'See the leaderboard' }).click();
+    await expect(page).toHaveURL('/leaderboard');
+    await expect(shown(page, 'board-row')).toHaveCount(1);
   });
 
   test('shows a nickname as plain text', async ({ page }) => {
@@ -254,7 +277,7 @@ test.describe('nicknames and the leaderboard', () => {
     await joinAs(page, '<b>Neo</b>');
     await expect(shown(page, 'standing-name')).toHaveText('Playing as <b>Neo</b> #0001');
 
-    await page.getByRole('link', { name: 'See the leaderboard' }).click();
+    await shown(page, 'mini-board').getByRole('link', { name: 'See the leaderboard' }).click();
     const row = shown(page, 'board-row');
     await expect(row).toHaveCount(1);
     await expect(row.getByRole('rowheader')).toContainText('<b>Neo</b> #0001');
@@ -268,6 +291,9 @@ test.describe('nicknames and the leaderboard', () => {
     await playWholeDay(page);
     await expect(shown(page, 'standing-rank')).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'Nickname' })).toHaveCount(0);
+    await expect(shown(page, 'mini-board')).toContainText(
+      'The leaderboard is not available right now.',
+    );
 
     await page.goto('/leaderboard');
     await expect(page.getByText('The leaderboard is not available right now.')).toBeVisible();

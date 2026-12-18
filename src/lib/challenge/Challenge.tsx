@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { findGame } from '@/games';
 import { type Board, loadBoard, saveNickname } from '../board/api';
+import { MiniBoard } from '../board/MiniBoard';
 import { createSession } from '../createSession';
 import type { AnyGame } from '../game';
 import { readChallengeOptions } from '../options';
@@ -221,8 +222,14 @@ export function Challenge() {
           statsOf={statsOf}
           comparing={syncs > 0}
           quotePick={visit.quotePick}
-          boardHref={
-            visit.chosenDay === null ? '/leaderboard' : `/leaderboard?day=${visit.chosenDay}`
+          board={
+            <MiniBoard
+              board={standing.board}
+              loading={syncs > 0}
+              href={
+                visit.chosenDay === null ? '/leaderboard' : `/leaderboard?day=${visit.chosenDay}`
+              }
+            />
           }
           standing={
             <Standing board={standing.board} remembered={standing.remembered} onSave={saveName} />

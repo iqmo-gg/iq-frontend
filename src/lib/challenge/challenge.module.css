@@ -230,3 +230,21 @@
 .error {
   color: var(--bad);
 }
+
+/* The day's result on the left, and the compact leaderboard on the right. */
+.doneGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 40px;
+  align-items: start;
+}
+
+.side {
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .doneGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

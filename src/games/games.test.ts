@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { begin, isOver, round2 } from '@/lib/anchored';
 import { seededRng } from '@/lib/random';
+import { CHALLENGE_GAMES } from '@/lib/challenge/lineup';
 import template from './_template/game';
 import { GAMES } from './index';
 
@@ -30,7 +31,14 @@ describe.each([...GAMES, template].map((game) => ({ id: game.info.id, game })))(
       const { estimate } = game.create(seededRng(7));
       expect(estimate.seconds).toBeGreaterThan(0);
       expect(estimate.seconds).toBeLessThanOrEqual(info.limit_seconds);
-      expect(estimate.spread).toBeGreaterThan(0);
+      // The backend refuses a spread outside these, and the player would lose the comparison.
+      expect(estimate.spread).toBeGreaterThanOrEqual(0.05);
+      expect(estimate.spread).toBeLessThanOrEqual(3);
+    });
+
+    it('stays within what the backend accepts', () => {
+      expect(info.id.length).toBeLessThanOrEqual(30);
+      expect(info.limit_seconds).toBeLessThanOrEqual(3600);
     });
 
     it('starts out waiting, with no time used', () => {
@@ -56,6 +64,12 @@ describe.each([...GAMES, template].map((game) => ({ id: game.info.id, game })))(
 );
 
 describe('the list of games', () => {
+  it('names only real games in the daily challenge', () => {
+    for (const id of CHALLENGE_GAMES) {
+      expect(GAMES.map((game) => game.info.id)).toContain(id);
+    }
+  });
+
   it('holds every game folder exactly once, under its own name', () => {
     const folders: string[] = [];
     for (const name of readdirSync(import.meta.dirname)) {

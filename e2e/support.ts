@@ -42,7 +42,7 @@ export function shown(page: Page, testId: string): Locator {
 }
 
 /** Opens a game and presses Start. `query` carries the testing switches, such as `seed=3`. */
-export async function startGame(page: Page, game: 'math' | 'chess' | 'hanoi', query = '') {
+export async function startGame(page: Page, game: string, query = '') {
   await page.goto(`/games/${game}${query === '' ? '' : `?${query}`}`);
   await page.getByRole('button', { name: 'Start' }).click();
 }

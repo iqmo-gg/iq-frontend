@@ -19,8 +19,8 @@ interface DayResultProps {
   quotePick: number;
   /** Where the player stands on today's board. */
   standing: ReactNode;
-  /** The leaderboard page, carrying the day when it was chosen with a testing switch. */
-  boardHref: string;
+  /** The compact leaderboard, shown on the right. */
+  board: ReactNode;
 }
 
 /** The end of the day's challenge: every game's summary in one table, and the relative IQ. */
@@ -31,7 +31,7 @@ export function DayResult({
   comparing,
   quotePick,
   standing,
-  boardHref,
+  board,
 }: DayResultProps) {
   const scores: number[] = [];
   for (const { info } of lineup) {
@@ -46,69 +46,71 @@ export function DayResult({
   const ids = lineup.map(({ info }) => info.id);
 
   return (
-    <section className={styles.done} aria-label="Result" data-testid="challenge-done">
-      <p className={styles.day}>{formatDay(record.day)}</p>
-      {iq !== null ? (
-        <div className={styles.headline}>
-          <p className={styles.iq} data-testid="challenge-iq">
-            Relative IQ {iq}
-          </p>
-          <ScoreCurve score={iq} width={320} height={96} labelled testId="curve-iq" />
-          {quote !== null && (
-            <p className={styles.quote} data-testid="challenge-quote">
-              {quote}
+    <div className={styles.doneGrid}>
+      <section className={styles.done} aria-label="Result" data-testid="challenge-done">
+        <p className={styles.day}>{formatDay(record.day)}</p>
+        {iq !== null ? (
+          <div className={styles.headline}>
+            <p className={styles.iq} data-testid="challenge-iq">
+              Relative IQ {iq}
             </p>
-          )}
-        </div>
-      ) : (
-        <p className={styles.muted} role="status">
-          {comparing ? COMPARING : NO_COMPARISON}
+            <ScoreCurve score={iq} width={320} height={96} labelled testId="curve-iq" />
+            {quote !== null && (
+              <p className={styles.quote} data-testid="challenge-quote">
+                {quote}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className={styles.muted} role="status">
+            {comparing ? COMPARING : NO_COMPARISON}
+          </p>
+        )}
+        {standing}
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">Result</th>
+              <th scope="col">Time</th>
+              <th scope="col">Score</th>
+              <th scope="col">Typical time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lineup.map(({ info, screen }) => {
+              const result = record.results.find(({ game }) => game === info.id);
+              const stats = statsOf(info.id);
+              return (
+                <tr key={info.id} data-testid={`summary-${info.id}`}>
+                  <th scope="row">{info.name}</th>
+                  <td>{result?.solved ? screen.solvedLabel : 'Not solved'}</td>
+                  <td>{result === undefined ? '-' : formatResult(result.seconds)}</td>
+                  <td data-testid={`summary-score-${info.id}`}>{stats?.yours?.score ?? '-'}</td>
+                  <td data-testid={`summary-typical-${info.id}`}>
+                    {stats === null ? '-' : formatTypical(stats.typical_seconds)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colSpan={2}>
+                Total
+              </th>
+              <td data-testid="challenge-total">{formatResult(totalSeconds(ids, record))}</td>
+              <td colSpan={2} />
+            </tr>
+          </tfoot>
+        </table>
+        <p>Come back tomorrow for new puzzles.</p>
+        <p className={styles.links}>
+          <Link href="/games">Play single games</Link> · <Link href="/">Home</Link>
         </p>
-      )}
-      {standing}
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">Game</th>
-            <th scope="col">Result</th>
-            <th scope="col">Time</th>
-            <th scope="col">Score</th>
-            <th scope="col">Typical time</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lineup.map(({ info, screen }) => {
-            const result = record.results.find(({ game }) => game === info.id);
-            const stats = statsOf(info.id);
-            return (
-              <tr key={info.id} data-testid={`summary-${info.id}`}>
-                <th scope="row">{info.name}</th>
-                <td>{result?.solved ? screen.solvedLabel : 'Not solved'}</td>
-                <td>{result === undefined ? '-' : formatResult(result.seconds)}</td>
-                <td data-testid={`summary-score-${info.id}`}>{stats?.yours?.score ?? '-'}</td>
-                <td data-testid={`summary-typical-${info.id}`}>
-                  {stats === null ? '-' : formatTypical(stats.typical_seconds)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row" colSpan={2}>
-              Total
-            </th>
-            <td data-testid="challenge-total">{formatResult(totalSeconds(ids, record))}</td>
-            <td colSpan={2} />
-          </tr>
-        </tfoot>
-      </table>
-      <p>Come back tomorrow for new puzzles.</p>
-      <p className={styles.links}>
-        <Link href={boardHref}>See the leaderboard</Link> ·{' '}
-        <Link href="/games">Play single games</Link> · <Link href="/">Home</Link>
-      </p>
-    </section>
+      </section>
+      <aside className={styles.side}>{board}</aside>
+    </div>
   );
 }
 

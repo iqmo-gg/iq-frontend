@@ -9,8 +9,9 @@ import { knownPlayerId } from '../challenge/store';
 import { formatCount, formatResult, ordinal } from '../format';
 import { readChallengeOptions } from '../options';
 import { GamePage } from '../shell/GamePage';
-import { type Board, type BoardRow, type BoardYou, loadBoard } from './api';
+import { type Board, type BoardRow, loadBoard } from './api';
 import styles from './board.module.css';
+import { miniRows } from './rows';
 
 /** What is settled when the page opens, and stays while it is open. */
 interface Visit {
@@ -73,7 +74,7 @@ export function Leaderboard() {
 function Table({ board, chosenDay }: { board: Board; chosenDay: string | null }) {
   const { you } = board;
   const unlisted = you !== null && !you.listed;
-  const ownBelow = you !== null && you.listed && !board.rows.some((row) => row.you);
+  const { rows, ownBelow } = miniRows(board, board.rows.length);
   const names = board.games.map((id) => findGame(id)?.info.name ?? id);
 
   return (
@@ -87,7 +88,7 @@ function Table({ board, chosenDay }: { board: Board; chosenDay: string | null })
           to join.
         </p>
       )}
-      {board.rows.length === 0 && !ownBelow ? (
+      {rows.length === 0 && ownBelow === null ? (
         <p>Nobody is on this leaderboard yet.</p>
       ) : (
         <table className={styles.table}>
@@ -105,15 +106,10 @@ function Table({ board, chosenDay }: { board: Board; chosenDay: string | null })
             </tr>
           </thead>
           <tbody>
-            {board.rows.map((row) => (
+            {rows.map((row) => (
               <Row key={row.rank} row={row} />
             ))}
-            {ownBelow && you !== null && (
-              <Row
-                row={{ ...you, nickname: you.nickname ?? '', you: true }}
-                gap={board.rows.length > 0}
-              />
-            )}
+            {ownBelow !== null && <Row row={ownBelow} gap={rows.length > 0} />}
           </tbody>
         </table>
       )}
@@ -121,7 +117,7 @@ function Table({ board, chosenDay }: { board: Board; chosenDay: string | null })
   );
 }
 
-function Row({ row, gap = false }: { row: BoardRow | (BoardYou & BoardRow); gap?: boolean }) {
+function Row({ row, gap = false }: { row: BoardRow; gap?: boolean }) {
   return (
     <tr
       className={gap ? styles.gap : undefined}
