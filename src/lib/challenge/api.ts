@@ -1,3 +1,4 @@
+import { callBackend } from '../backend';
 import { type GameResult, isObject } from './record';
 import { confirmSent, getRecord, playerId } from './store';
 
@@ -20,8 +21,6 @@ export interface DayView {
   games: GameStats[];
 }
 
-const TIMEOUT_MS = 5000;
-
 /** Saves one finished game, and returns the day. Null on any failure. */
 export function sendResult(
   day: string,
@@ -42,16 +41,8 @@ export function loadDay(day: string, player: string): Promise<DayView | null> {
 }
 
 async function request(address: string, init: RequestInit = {}): Promise<DayView | null> {
-  try {
-    const response = await fetch(address, {
-      ...init,
-      cache: 'no-store',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    return response.status === 200 ? readDayView(await response.json()) : null;
-  } catch {
-    return null;
-  }
+  const reply = await callBackend(address, init);
+  return reply?.status === 200 ? readDayView(reply.body) : null;
 }
 
 /** Checks the shape of an answer. Null when it is not a day. */
@@ -83,9 +74,10 @@ let queue: Promise<void> = Promise.resolve();
 /**
  * Sends every result the backend has not confirmed, then makes sure the day has been read.
  * Calls wait for each other, so no result is on its way twice.
+ * It resolves with true when every result of the day has been confirmed.
  */
-export function syncDay(day: string, onView: (view: DayView) => void): Promise<void> {
-  queue = queue.then(async () => {
+export function syncDay(day: string, onView: (view: DayView) => void): Promise<boolean> {
+  const done = queue.then(async () => {
     const player = playerId();
     let latest: DayView | null = null;
     for (const result of getRecord(day).results) {
@@ -101,6 +93,8 @@ export function syncDay(day: string, onView: (view: DayView) => void): Promise<v
     if (latest !== null) {
       onView(latest);
     }
+    return getRecord(day).results.every(({ sent }) => sent);
   });
-  return queue;
+  queue = done.then(() => undefined);
+  return done;
 }

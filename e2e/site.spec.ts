@@ -23,6 +23,10 @@ test.describe('the site', () => {
       'href',
       '/games',
     );
+    await expect(page.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute(
+      'href',
+      '/leaderboard',
+    );
     await expect(page.getByRole('link', { name: 'Status' })).toHaveAttribute('href', '/status');
     await expect(page.getByRole('button', { name: 'New player' })).toBeVisible();
   });

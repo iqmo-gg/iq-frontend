@@ -48,3 +48,19 @@ export function formatTypical(seconds: number): string {
   const minutes = Math.floor(tenths / 600);
   return `${minutes}:${((tenths - minutes * 600) / 10).toFixed(1).padStart(4, '0')}`;
 }
+
+/** A whole number with thousands marked, such as `6,588`. */
+export function formatCount(count: number): string {
+  return count.toLocaleString('en-US');
+}
+
+/** A rank such as `1st`, `22nd`, `113th` or `3,412th`. */
+export function ordinal(rank: number): string {
+  const lastTwo = rank % 100;
+  const last = rank % 10;
+  let suffix = 'th';
+  if (lastTwo < 11 || lastTwo > 13) {
+    suffix = last === 1 ? 'st' : last === 2 ? 'nd' : last === 3 ? 'rd' : 'th';
+  }
+  return `${formatCount(rank)}${suffix}`;
+}

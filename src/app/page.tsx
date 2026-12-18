@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MenuDay } from './MenuDay';
 import { NewPlayerButton } from './NewPlayerButton';
 import styles from './page.module.css';
 
@@ -12,6 +13,7 @@ export default function Home() {
       <ul className={styles.menu}>
         <li className={styles.card} data-testid="menu-challenge">
           <h2>Challenge</h2>
+          <MenuDay />
           <p>Today&apos;s games, one attempt.</p>
           <Link href="/challenge" prefetch={true}>
             Play today&apos;s challenge
@@ -24,8 +26,8 @@ export default function Home() {
         </li>
       </ul>
       <p className={styles.muted}>
-        <Link href="/games">Play single games</Link> · <Link href="/status">Status</Link> ·{' '}
-        <NewPlayerButton />
+        <Link href="/games">Play single games</Link> · <Link href="/leaderboard">Leaderboard</Link>{' '}
+        · <Link href="/status">Status</Link> · <NewPlayerButton />
       </p>
     </main>
   );

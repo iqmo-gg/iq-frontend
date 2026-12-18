@@ -3,6 +3,7 @@ import type { AnyGame } from '../game';
 import type { GameStats } from './api';
 import styles from './challenge.module.css';
 import type { GameResult } from './record';
+import { ScoreCurve } from './ScoreCurve';
 
 export const COMPARING = 'Comparing...';
 export const NO_COMPARISON = 'The comparison is not available right now.';
@@ -34,10 +35,15 @@ export function GameSummary({ game, result, stats, comparing }: GameSummaryProps
         <p className={styles.muted}>{comparing ? COMPARING : NO_COMPARISON}</p>
       ) : (
         <>
-          <p className={styles.score} data-testid={`summary-score-${id}`}>
-            Score {stats.yours.score}
-          </p>
-          <p className={styles.caption}>100 is average</p>
+          <div className={styles.scoreRow}>
+            <div>
+              <p className={styles.score} data-testid={`summary-score-${id}`}>
+                Score {stats.yours.score}
+              </p>
+              <p className={styles.caption}>100 is average</p>
+            </div>
+            <ScoreCurve score={stats.yours.score} width={120} height={48} testId={`curve-${id}`} />
+          </div>
           <p data-testid={`summary-typical-${id}`}>
             Typical time {formatTypical(stats.typical_seconds)}
           </p>

@@ -54,6 +54,13 @@
   color: var(--muted);
 }
 
+/* The challenge's day. It keeps its height before the browser fills it in, so the card does not jump. */
+.day {
+  min-height: 1.45em;
+  margin-top: -6px;
+  color: var(--muted);
+}
+
 /* A button that looks like the links beside it. */
 .asLink,
 .asLink:hover {

@@ -91,19 +91,39 @@ export interface FakeBackend {
   posted: PostedResult[];
   /** While true, every call fails as if the backend were down. */
   failing: boolean;
+  /** Forgets every nickname, as the real backend does after 48 hours. */
+  forgetNicknames(): void;
 }
 
 /** The score the fake gives every result. */
 export const FAKE_SCORE = 111;
 
 /**
- * Stands in for the results and day addresses of the backend, so a test never reaches a real one.
- * It keeps results in memory for as long as the test runs, like the real one with one result per day, game and player.
+ * Stands in for the results, day and board addresses of the backend, so a test never reaches a real one.
+ * It keeps results and nicknames in memory for as long as the test runs, like the real one with one result per day, game and player.
  * Every score is 111, and the number of players is the number of different players it has seen.
+ * Tags are 0001, 0002 and so on, in the order players first appear.
+ * Its board lists players with a nickname who have every asked game, the most recent finisher first.
  */
 export async function fakeBackend(page: Page): Promise<FakeBackend> {
-  const backend: FakeBackend = { posted: [], failing: false };
   const stored: PostedResult[] = [];
+  const nicknames = new Map<string, string>();
+  const tags = new Map<string, string>();
+  const backend: FakeBackend = {
+    posted: [],
+    failing: false,
+    forgetNicknames: () => nicknames.clear(),
+  };
+
+  const nameKey = (day: string, player: string) => `${day}/${player}`;
+  const tagOf = (player: string) => {
+    let tag = tags.get(player);
+    if (tag === undefined) {
+      tag = String(tags.size + 1).padStart(4, '0');
+      tags.set(player, tag);
+    }
+    return tag;
+  };
 
   const view = (day: string, player: string) => {
     const games: object[] = [];
@@ -137,6 +157,62 @@ export async function fakeBackend(page: Page): Promise<FakeBackend> {
     return { day, games };
   };
 
+  /** Everyone with a result for every asked game, the most recent finisher last. */
+  const finishers = (day: string, asked: string[]) => {
+    const order: { player: string; seconds: number }[] = [];
+    for (const { player } of stored) {
+      if (order.some((one) => one.player === player)) {
+        continue;
+      }
+      const mine = stored.filter((one) => one.day === day && one.player === player);
+      const results = asked.map((game) => mine.find((one) => one.game === game));
+      if (results.every((one) => one !== undefined)) {
+        let seconds = 0;
+        for (const one of results) {
+          seconds += one?.seconds ?? 0;
+        }
+        order.push({ player, seconds: Math.round(seconds * 100) / 100 });
+      }
+    }
+    // `order` follows each player's first result, so sort by the last asked result saved.
+    const lastSaved = (player: string) =>
+      Math.max(
+        ...asked.map((game) =>
+          stored.findIndex((one) => one.day === day && one.player === player && one.game === game),
+        ),
+      );
+    return order.sort((one, other) => lastSaved(one.player) - lastSaved(other.player));
+  };
+
+  const board = (day: string, asked: string[], player: string) => {
+    const done = finishers(day, asked);
+    const entry = (one: { player: string; seconds: number }) => ({
+      tag: tagOf(one.player),
+      iq: FAKE_SCORE,
+      scores: asked.map(() => FAKE_SCORE),
+      seconds: one.seconds,
+    });
+    const listed = done.filter(({ player: one }) => nicknames.has(nameKey(day, one))).reverse();
+    const rows = listed.map((one, index) => ({
+      rank: index + 1,
+      nickname: nicknames.get(nameKey(day, one.player)),
+      ...entry(one),
+      you: one.player === player,
+    }));
+    const mine = done.find((one) => one.player === player);
+    let you = null;
+    if (mine !== undefined) {
+      const nickname = nicknames.get(nameKey(day, player)) ?? null;
+      const later = done.slice(done.indexOf(mine) + 1);
+      const rank =
+        nickname === null
+          ? 1 + later.filter(({ player: one }) => nicknames.has(nameKey(day, one))).length
+          : listed.indexOf(mine) + 1;
+      you = { rank, listed: nickname !== null, nickname, ...entry(mine) };
+    }
+    return { day, games: asked, players: listed.length, rows, you };
+  };
+
   await page.route('**/api/results', async (route) => {
     if (backend.failing) {
       await route.abort();
@@ -149,6 +225,7 @@ export async function fakeBackend(page: Page): Promise<FakeBackend> {
     );
     if (!known) {
       stored.push(body);
+      tagOf(body.player);
     }
     await route.fulfill({ json: view(body.day, body.player) });
   });
@@ -160,6 +237,32 @@ export async function fakeBackend(page: Page): Promise<FakeBackend> {
     const url = new URL(route.request().url());
     const day = url.pathname.split('/').pop() ?? '';
     await route.fulfill({ json: view(day, url.searchParams.get('player') ?? '') });
+  });
+  await page.route('**/api/days/*/board*', async (route) => {
+    if (backend.failing) {
+      await route.abort();
+      return;
+    }
+    const url = new URL(route.request().url());
+    const day = url.pathname.split('/')[3] ?? '';
+    const asked = url.searchParams.getAll('games');
+    await route.fulfill({ json: board(day, asked, url.searchParams.get('player') ?? '') });
+  });
+  await page.route('**/api/days/*/players/*', async (route) => {
+    if (backend.failing) {
+      await route.abort();
+      return;
+    }
+    const parts = new URL(route.request().url()).pathname.split('/');
+    const [day, player] = [parts[3] ?? '', decodeURIComponent(parts[5] ?? '')];
+    const { nickname } = route.request().postDataJSON() as { nickname: string };
+    const clean = nickname.trim().replace(/\s+/g, ' ');
+    if (clean.length < 1 || clean.length > 20) {
+      await route.fulfill({ status: 422, json: { detail: 'bad nickname' } });
+      return;
+    }
+    nicknames.set(nameKey(day, player), clean);
+    await route.fulfill({ json: { nickname: clean, tag: tagOf(player) } });
   });
   return backend;
 }

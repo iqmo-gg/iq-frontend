@@ -4,17 +4,6 @@
   color: var(--muted);
 }
 
-.lead {
-  font-size: 1.125rem;
-}
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
 .next {
   display: flex;
   flex-direction: column;
@@ -115,4 +104,129 @@
 
 .links {
   color: var(--muted);
+}
+
+/* Score beside its curve, so the summary card is no taller than before. */
+.scoreRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.scoreRow .score {
+  margin-top: 0;
+}
+
+.scoreRow .caption {
+  margin-bottom: 0;
+}
+
+.curve {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.curveLine {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.curveBelow {
+  fill: var(--accent);
+  fill-opacity: 0.14;
+}
+
+.curveBase {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.curveMarker {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.curveDot {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.curveLabel {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.quote {
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.standing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 680px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rank {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.asLink,
+.asLink:hover {
+  padding: 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration: underline;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input {
+  width: 16em;
+  padding: 9px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.error {
+  color: var(--bad);
 }

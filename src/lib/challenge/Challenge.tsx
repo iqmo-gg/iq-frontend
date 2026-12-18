@@ -8,7 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { findGame, GAMES } from '@/games';
+import { findGame } from '@/games';
+import { type Board, loadBoard, saveNickname } from '../board/api';
 import { createSession } from '../createSession';
 import type { AnyGame } from '../game';
 import { readChallengeOptions } from '../options';
@@ -18,21 +19,31 @@ import { GamePlay } from '../shell/GamePlay';
 import { RuleCard } from '../shell/RuleCard';
 import { type DayView, type GameStats, syncDay } from './api';
 import styles from './challenge.module.css';
-import { challengeDay, daySeed, formatDay } from './day';
+import { challengeDay, daySeed } from './day';
 import { DayResult } from './DayResult';
 import { GameSummary } from './GameSummary';
+import { LINEUP, LINEUP_IDS } from './lineup';
 import { nextGame, resultFrom } from './record';
-import { forgetDay, getRecord, saveResult, subscribe } from './store';
-
-/** Today's games: every live one, in list order. */
-const LINEUP = GAMES.filter(({ info }) => info.status === 'live');
-const LINEUP_IDS = LINEUP.map(({ info }) => info.id);
+import { type SaveOutcome, Standing } from './Standing';
+import {
+  forgetDay,
+  getRecord,
+  playerId,
+  rememberedNickname,
+  rememberNickname,
+  saveResult,
+  subscribe,
+} from './store';
 
 /** What is settled when the page opens, and stays while it is open. */
 interface Visit {
   day: string;
+  /** The day given with the `?day=` switch, which the leaderboard link carries along. */
+  chosenDay: string | null;
   seed: number | null;
   latencyMs: number;
+  /** Chooses the quote on the day's result, so it stays put while the page is open. */
+  quotePick: number;
 }
 
 function openVisit(): Visit {
@@ -41,7 +52,7 @@ function openVisit(): Visit {
   if (reset) {
     forgetDay(day);
   }
-  return { day, seed, latencyMs };
+  return { day, chosenDay: chosen, seed, latencyMs, quotePick: Math.random() };
 }
 
 /** The game on screen, being played or just finished. */
@@ -54,10 +65,13 @@ interface Current {
 /** The daily challenge: every live game in a row, one attempt each, compared with everyone else. */
 export function Challenge() {
   const [visit, setVisit] = useState<Visit | null>(null);
-  const [begun, setBegun] = useState(false);
   const [current, setCurrent] = useState<Current | null>(null);
   const [view, setView] = useState<DayView | null>(null);
   const [syncs, setSyncs] = useState(0);
+  const [standing, setStanding] = useState<{ board: Board | null; remembered: string | null }>({
+    board: null,
+    remembered: null,
+  });
   const opened = useRef<Visit | null>(null);
 
   const day = visit?.day ?? null;
@@ -67,10 +81,30 @@ export function Challenge() {
     () => null,
   );
 
-  const compare = useCallback((dayToSync: string) => {
-    setSyncs((count) => count + 1);
-    void syncDay(dayToSync, setView).finally(() => setSyncs((count) => count - 1));
+  /** Sends the remembered nickname again, which puts the player on a new day's board, then reads the board. */
+  const loadStanding = useCallback(async (dayToLoad: string) => {
+    const player = playerId();
+    const remembered = rememberedNickname();
+    if (remembered !== null) {
+      await saveNickname(dayToLoad, player, remembered);
+    }
+    const board = await loadBoard(dayToLoad, LINEUP_IDS, player);
+    setStanding({ board, remembered });
   }, []);
+
+  const compare = useCallback(
+    (dayToSync: string) => {
+      setSyncs((count) => count + 1);
+      void syncDay(dayToSync, setView)
+        .then((allSent) => {
+          if (allSent && nextGame(LINEUP_IDS, getRecord(dayToSync)) === null) {
+            return loadStanding(dayToSync);
+          }
+        })
+        .finally(() => setSyncs((count) => count - 1));
+    },
+    [loadStanding],
+  );
 
   useEffect(() => {
     // This also runs when the player comes back to the page, so the visit is only opened once.
@@ -169,26 +203,31 @@ export function Challenge() {
   }
 
   if (next === undefined) {
+    const saveName = async (nickname: string): Promise<SaveOutcome> => {
+      const saved = await saveNickname(visit.day, playerId(), nickname);
+      if (saved === null || saved === 'invalid') {
+        return saved === null ? 'failed' : 'invalid';
+      }
+      rememberNickname(saved.nickname);
+      const board = await loadBoard(visit.day, LINEUP_IDS, playerId());
+      setStanding({ board, remembered: saved.nickname });
+      return 'saved';
+    };
     return (
       <Frame day={visit.day} title="Today's result">
-        <DayResult lineup={LINEUP} record={record} statsOf={statsOf} comparing={syncs > 0} />
-      </Frame>
-    );
-  }
-
-  if (!begun && record.results.length === 0) {
-    return (
-      <Frame day={visit.day} title="Today's challenge">
-        <section className={styles.intro} aria-label="Introduction" data-testid="challenge-intro">
-          <p className={styles.day}>{formatDay(visit.day)}</p>
-          <p className={styles.lead}>
-            {new Intl.ListFormat('en-US').format(LINEUP.map(({ info }) => info.name))}
-          </p>
-          <p className={styles.muted}>One attempt per game. Your score is your time.</p>
-          <button type="button" className="primary" onClick={() => setBegun(true)}>
-            Begin
-          </button>
-        </section>
+        <DayResult
+          lineup={LINEUP}
+          record={record}
+          statsOf={statsOf}
+          comparing={syncs > 0}
+          quotePick={visit.quotePick}
+          boardHref={
+            visit.chosenDay === null ? '/leaderboard' : `/leaderboard?day=${visit.chosenDay}`
+          }
+          standing={
+            <Standing board={standing.board} remembered={standing.remembered} onSave={saveName} />
+          }
+        />
       </Frame>
     );
   }

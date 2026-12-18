@@ -6,6 +6,7 @@ import { addResult, type ChallengeRecord, type GameResult, markSent, readRecord 
  */
 
 const PLAYER_KEY = 'iqmo:player';
+const NICKNAME_KEY = 'iqmo:nickname';
 const DAY_PREFIX = 'iqmo:challenge:';
 const dayKey = (day: string) => `${DAY_PREFIX}${day}`;
 
@@ -92,7 +93,7 @@ export function forgetPlayer(): void {
   memory.clear();
   try {
     for (const key of Object.keys(window.localStorage)) {
-      if (key === PLAYER_KEY || key.startsWith(DAY_PREFIX)) {
+      if (key === PLAYER_KEY || key === NICKNAME_KEY || key.startsWith(DAY_PREFIX)) {
         window.localStorage.removeItem(key);
       }
     }
@@ -102,10 +103,25 @@ export function forgetPlayer(): void {
   tell();
 }
 
+/** This browser's player id, or null when it has never played. Never makes one. */
+export function knownPlayerId(): string | null {
+  const known = read(PLAYER_KEY);
+  return known !== null && /^p_[0-9a-f]{16}$/.test(known) ? known : null;
+}
+
+/** The nickname the backend last accepted from this browser, or null. */
+export function rememberedNickname(): string | null {
+  return read(NICKNAME_KEY);
+}
+
+export function rememberNickname(nickname: string): void {
+  write(NICKNAME_KEY, nickname);
+}
+
 /** This browser's random player id, made on first use. */
 export function playerId(): string {
-  const known = read(PLAYER_KEY);
-  if (known !== null && /^p_[0-9a-f]{16}$/.test(known)) {
+  const known = knownPlayerId();
+  if (known !== null) {
     return known;
   }
   const bytes = crypto.getRandomValues(new Uint8Array(8));
